@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse
+from django.utils.text import slugify
 from django.utils import timezone
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -7,7 +8,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q, Prefetch
 from .models import Tournament, Player, Team, Match, GoalEvent, Group
-from .services import calculate_team_points, get_top_scorers, get_best_goalkeepers
+from .services import calculate_team_points, get_top_scorers, get_best_goalkeepers, generate_fixture_pdf, generate_players_pdf
 from .forms import CustomUserCreationForm, EmailAuthenticationForm, TeamLogoForm, PlayerForm, TeamColorForm, StaffMatchForm
 from dal_select2.views import Select2QuerySetView
 
@@ -494,3 +495,38 @@ def staff_matches_view(request, tournament_id=None):
     }
 
     return render(request, 'tournament/staff_matches.html', context)
+
+
+def export_fixture_pdf(request, tournament_id=None):
+    if tournament_id:
+        tournament = get_object_or_404(Tournament, id=tournament_id)
+    else:
+        tournament = Tournament.objects.filter(is_default=True).first()
+
+    matches = (
+        Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament))
+        .distinct()
+        .select_related('team_a', 'team_b', 'group', 'venue')
+        .order_by('date')
+    )
+    group_matches = matches.filter(fase='group')
+    semifinal_matches = matches.filter(fase='semifinal')
+    final_matches = matches.filter(fase='final')
+
+    pdf_buffer = generate_fixture_pdf(tournament, group_matches, semifinal_matches, final_matches)
+    slug = slugify(tournament.name) if tournament else 'torneo'
+    as_attachment = request.GET.get('inline') != '1'
+    return FileResponse(pdf_buffer, as_attachment=as_attachment, filename=f"fixture_{slug}.pdf")
+
+
+def export_players_pdf(request, tournament_id=None):
+    if tournament_id:
+        tournament = get_object_or_404(Tournament, id=tournament_id)
+    else:
+        tournament = Tournament.objects.filter(is_default=True).first()
+
+    teams = Team.objects.filter(groups__tournament=tournament).distinct().prefetch_related('players')
+    pdf_buffer = generate_players_pdf(tournament, teams)
+    slug = slugify(tournament.name) if tournament else 'torneo'
+    as_attachment = request.GET.get('inline') != '1'
+    return FileResponse(pdf_buffer, as_attachment=as_attachment, filename=f"plantillas_{slug}.pdf")

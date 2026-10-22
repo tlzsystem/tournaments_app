@@ -7,6 +7,23 @@
     <div class="text-center mb-5">
         <h1 class="fw-bold display-6">Plantillas de Jugadores</h1>
         <p class="text-muted">Listado general de los futbolistas inscritos por equipo.</p>
+        <div class="d-flex justify-content-center gap-2 mt-3">
+            {% if tournament %}
+                <a href="{% url 'tournament:export_players_pdf_tournament' tournament.id %}" class="btn btn-primary btn-sm fw-semibold px-3">
+                    📄 Descargar Reporte PDF
+                </a>
+                <a href="{% url 'tournament:export_players_pdf_tournament' tournament.id %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold px-3">
+                    🖨️ Vista para Imprimir
+                </a>
+            {% else %}
+                <a href="{% url 'tournament:export_players_pdf' %}" class="btn btn-primary btn-sm fw-semibold px-3">
+                    📄 Descargar Reporte PDF
+                </a>
+                <a href="{% url 'tournament:export_players_pdf' %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold px-3">
+                    🖨️ Vista para Imprimir
+                </a>
+            {% endif %}
+        </div>
     </div>
 
     <div class="row g-4">

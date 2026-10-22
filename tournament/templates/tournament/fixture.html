@@ -7,6 +7,23 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       
         <a href="{% url 'tournament:tournament_index' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+        <div class="d-flex gap-2">
+            {% if tournament %}
+                <a href="{% url 'tournament:export_fixture_pdf_tournament' tournament.id %}" class="btn btn-primary btn-sm fw-semibold">
+                    📄 Descargar PDF
+                </a>
+                <a href="{% url 'tournament:export_fixture_pdf_tournament' tournament.id %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
+                    🖨️ Imprimir
+                </a>
+            {% else %}
+                <a href="{% url 'tournament:export_fixture_pdf' %}" class="btn btn-primary btn-sm fw-semibold">
+                    📄 Descargar PDF
+                </a>
+                <a href="{% url 'tournament:export_fixture_pdf' %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
+                    🖨️ Imprimir
+                </a>
+            {% endif %}
+        </div>
     </div>
 
                   <div class="container my-4">

@@ -19,5 +19,9 @@ urlpatterns = [
     path('tournament/<int:tournament_id>/attendance/', views.attendance_check_view, name='attendance_check_tournament'),
     path('staff/matches/', views.staff_matches_view, name='staff_matches'),
     path('tournament/<int:tournament_id>/staff/matches/', views.staff_matches_view, name='staff_matches_tournament'),
+    path('tournament/fixture/pdf/', views.export_fixture_pdf, name='export_fixture_pdf'),
+    path('tournament/<int:tournament_id>/fixture/pdf/', views.export_fixture_pdf, name='export_fixture_pdf_tournament'),
+    path('tournament/players/pdf/', views.export_players_pdf, name='export_players_pdf'),
+    path('tournament/<int:tournament_id>/players/pdf/', views.export_players_pdf, name='export_players_pdf_tournament'),
     path('team-autocomplete/', views.TeamAutocomplete.as_view(), name='team-autocomplete'),
 ]
