@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from .models import CustomUser, Team, Player, Match, GoalEvent
+from .models import CustomUser, Team, Player, Match, GoalEvent, Group, Venue
 from dal_select2.widgets import ModelSelect2
 from django.core.exceptions import ValidationError
 
@@ -128,5 +128,68 @@ class GoalEventForm(forms.ModelForm):
                 raise ValidationError({
                     'team': "En un autogol, el equipo asignado para sumar el punto debe ser el rival."
                 })
+
+        return cleaned_data
+
+
+class StaffMatchForm(forms.ModelForm):
+    date = forms.DateTimeField(
+        label="Fecha y Hora",
+        widget=forms.DateTimeInput(
+            attrs={'type': 'datetime-local', 'class': 'form-control'},
+            format='%Y-%m-%dT%H:%M'
+        ),
+        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M']
+    )
+
+    class Meta:
+        model = Match
+        fields = ['fase', 'group', 'team_a', 'team_b', 'date', 'venue', 'status']
+        labels = {
+            'fase': 'Fase',
+            'group': 'Grupo',
+            'team_a': 'Equipo Local (A)',
+            'team_b': 'Equipo Visitante (B)',
+            'venue': 'Sede / Cancha',
+            'status': 'Estado Inicial',
+        }
+        widgets = {
+            'fase': forms.Select(attrs={'class': 'form-select', 'id': 'id_match_fase'}),
+            'group': forms.Select(attrs={'class': 'form-select', 'id': 'id_match_group'}),
+            'team_a': forms.Select(attrs={'class': 'form-select', 'id': 'id_match_team_a'}),
+            'team_b': forms.Select(attrs={'class': 'form-select', 'id': 'id_match_team_b'}),
+            'venue': forms.Select(attrs={'class': 'form-select'}),
+            'status': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+    def __init__(self, *args, tournament=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.tournament = tournament
+        if tournament:
+            self.fields['group'].queryset = Group.objects.filter(tournament=tournament)
+            self.fields['team_a'].queryset = Team.objects.filter(groups__tournament=tournament).distinct()
+            self.fields['team_b'].queryset = Team.objects.filter(groups__tournament=tournament).distinct()
+        self.fields['group'].empty_label = "- Sin grupo (Semifinal/Final) -"
+        self.fields['venue'].empty_label = "- Seleccionar sede -"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        fase = cleaned_data.get('fase')
+        group = cleaned_data.get('group')
+        team_a = cleaned_data.get('team_a')
+        team_b = cleaned_data.get('team_b')
+
+        if team_a and team_b and team_a == team_b:
+            raise ValidationError("El equipo local y el equipo visitante no pueden ser el mismo.")
+
+        if fase == 'group':
+            if not group:
+                self.add_error('group', "Debes seleccionar un grupo para un partido de Fase de Grupos.")
+            else:
+                group_teams = group.teams.all()
+                if team_a and team_a not in group_teams:
+                    self.add_error('team_a', f"{team_a.name} no pertenece a {group.name}.")
+                if team_b and team_b not in group_teams:
+                    self.add_error('team_b', f"{team_b.name} no pertenece a {group.name}.")
 
         return cleaned_data

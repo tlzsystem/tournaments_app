@@ -53,6 +53,30 @@
                   
                     </li>
                     {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <li class="nav-item ms-lg-2">
+                            {% if tournament %}
+                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:attendance_check_tournament' tournament.id %}">
+                                    📋 Asistencia
+                                </a>
+                            {% else %}
+                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:attendance_check' %}">
+                                    📋 Asistencia
+                                </a>
+                            {% endif %}
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            {% if tournament %}
+                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:staff_matches_tournament' tournament.id %}">
+                                    ⚽ Partidos (Staff)
+                                </a>
+                            {% else %}
+                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:staff_matches' %}">
+                                    ⚽ Partidos (Staff)
+                                </a>
+                            {% endif %}
+                        </li>
+                    {% endif %}
                     {% if user.is_team_manager %}
                         <li class="nav-item ms-lg-2">
                         <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:manager_dashboard' %}">

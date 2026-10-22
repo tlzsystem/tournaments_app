@@ -15,5 +15,9 @@ urlpatterns = [
     path('dashboard/player/add/', views.add_player, name='add_player'),
     path('dashboard/player/<int:player_id>/edit/', views.edit_player, name='edit_player'),
     path('dashboard/player/<int:player_id>/delete/', views.delete_player, name='delete_player'),
+    path('attendance/', views.attendance_check_view, name='attendance_check'),
+    path('tournament/<int:tournament_id>/attendance/', views.attendance_check_view, name='attendance_check_tournament'),
+    path('staff/matches/', views.staff_matches_view, name='staff_matches'),
+    path('tournament/<int:tournament_id>/staff/matches/', views.staff_matches_view, name='staff_matches_tournament'),
     path('team-autocomplete/', views.TeamAutocomplete.as_view(), name='team-autocomplete'),
 ]

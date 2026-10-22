@@ -43,6 +43,8 @@ class Player(models.Model):
     position = models.CharField(max_length=20, choices=position_choices)
     is_captain = models.BooleanField(default=False)
     is_goalkeeper = models.BooleanField(default=False)
+    is_present = models.BooleanField(default=False, verbose_name="Presente")
+    checked_in_at = models.DateTimeField(null=True, blank=True, verbose_name="Hora de asistencia")
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='players')
     date_created = models.DateTimeField(auto_now_add=True)
     date_updated = models.DateTimeField(auto_now=True)
