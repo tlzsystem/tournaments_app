@@ -1,0 +1,119 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+    <h1>⚡ Generar Fixture Automático (Fase de Grupos)</h1>
+    <p class="help">
+        Se crearán automáticamente todos los cruces <strong>todos contra todos (Round-Robin)</strong> para los grupos seleccionados,
+        jugando <strong>en paralelo</strong> (una cancha por grupo) y evitando partidos consecutivos sin descanso para un mismo equipo.
+    </p>
+
+    {% if error_message %}
+        <p class="errornote">{{ error_message }}</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% for obj in selected_objects %}
+            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk }}">
+        {% endfor %}
+        <input type="hidden" name="action" value="{{ action_name }}">
+        <input type="hidden" name="apply" value="1">
+
+        <fieldset class="module aligned">
+            <h2>1. Configuración de Horario</h2>
+
+            <div class="form-row">
+                <div>
+                    <label for="id_start_datetime" class="required">Fecha y hora del primer partido:</label>
+                    <input type="datetime-local" id="id_start_datetime" name="start_datetime" value="{{ default_start_datetime }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="id_match_duration" class="required">Duración del partido (minutos):</label>
+                    <input type="number" id="id_match_duration" name="match_duration" value="{{ default_match_duration }}" min="5" max="120" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="id_break_minutes" class="required">Descanso entre partidos (minutos):</label>
+                    <input type="number" id="id_break_minutes" name="break_minutes" value="{{ default_break_minutes }}" min="0" max="60" required>
+                    <p class="help">Por defecto: 20 min de juego + 5 min entre partidos = bloques cada <strong>25 minutos</strong> por cancha.</p>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="id_skip_existing">
+                        <input type="checkbox" id="id_skip_existing" name="skip_existing" value="1" checked>
+                        Omitir grupos que ya tienen partidos de Fase de Grupos creados (recomendado para evitar duplicados)
+                    </label>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="module aligned">
+            <h2>2. Asignación de Canchas en Paralelo por Grupo</h2>
+            {% if groups_info %}
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th>Torneo</th>
+                            <th>Grupo</th>
+                            <th>Equipos</th>
+                            <th>Partidos a crear</th>
+                            <th>Estado actual</th>
+                            <th>Cancha asignada (Venue)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in groups_info %}
+                            <tr>
+                                <td>{{ item.group.tournament.name }}</td>
+                                <td><strong>{{ item.group.name }}</strong></td>
+                                <td>{{ item.teams_count }}</td>
+                                <td><strong>{{ item.expected_matches }}</strong></td>
+                                <td>
+                                    {% if item.existing_matches > 0 %}
+                                        <span style="color: #b45309; font-weight: bold;">Ya tiene {{ item.existing_matches }} partido(s)</span>
+                                    {% elif item.teams_count < 2 %}
+                                        <span style="color: #dc2626;">Requiere al menos 2 equipos</span>
+                                    {% else %}
+                                        <span style="color: #15803d;">Listo para generar</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <select name="venue_group_{{ item.group.id }}">
+                                        <option value="">-- Sin cancha --</option>
+                                        {% for venue in venues %}
+                                            <option value="{{ venue.id }}" {% if item.default_venue_id == venue.id %}selected{% endif %}>
+                                                {{ venue.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not venues %}
+                    <p class="help" style="padding: 8px 12px; color: #b45309;">
+                        Nota: Aún no has creado canchas en <strong>Venues</strong>. Puedes crearlas antes o asignarlas después.
+                    </p>
+                {% endif %}
+            {% else %}
+                <p style="padding: 12px;">No se encontraron grupos asociados a la selección.</p>
+            {% endif %}
+        </fieldset>
+
+        <div class="submit-row">
+            <input type="submit" value="⚡ Generar Partidos Automáticamente" class="default">
+            <a href="{{ cancel_url }}" class="button cancel-link">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

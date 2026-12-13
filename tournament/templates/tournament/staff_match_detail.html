@@ -1,0 +1,207 @@
+{% extends 'tournament/base.html' %}
+
+{% block title %}{{ match.team_a.name }} vs {{ match.team_b.name }} - Gestión de Partido{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 960px;">
+
+    <!-- Navegación superior -->
+    <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+        {% if tournament %}
+            <a href="{% url 'tournament:staff_matches_tournament' tournament.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3" style="min-height: 38px; display: inline-flex; align-items: center;">
+                ← Volver a Partidos
+            </a>
+        {% else %}
+            <a href="{% url 'tournament:staff_matches' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3" style="min-height: 38px; display: inline-flex; align-items: center;">
+                ← Volver a Partidos
+            </a>
+        {% endif %}
+
+        {% if match.fase == 'final' %}
+            <span class="match-phase-tag match-phase-tag-final px-3 py-1">🏆 Gran Final</span>
+        {% elif match.fase == 'semifinal' %}
+            <span class="match-phase-tag match-phase-tag-semi px-3 py-1">🔥 Semifinal</span>
+        {% elif match.group %}
+            <span class="match-phase-tag px-3 py-1">{{ match.group.name }}</span>
+        {% else %}
+            <span class="match-phase-tag px-3 py-1">{{ match.get_fase_display }}</span>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Tarjeta Principal del Marcador y Estado -->
+    <div class="sport-card mb-4">
+        <div class="sport-card-header-dark flex-wrap">
+            <div class="small text-white-50 tabular-nums">
+                <span>📅 {{ match.date|date:"d/m/Y H:i" }} hrs</span>
+                {% if match.venue %}
+                    <span class="ms-2">· 📍 {{ match.venue.name }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Botones rápidos de cambio de estado (touch-friendly) -->
+            <form method="post" class="d-flex flex-wrap gap-1">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_status">
+                {% for code, label in status_choices %}
+                    <button type="submit"
+                            name="status"
+                            value="{{ code }}"
+                            class="btn btn-sm rounded-pill fw-semibold px-3 {% if match.status == code %}{% if code == 'live' %}btn-emerald{% elif code == 'completed' %}btn-light text-dark{% else %}btn-warning text-dark{% endif %}{% else %}btn-outline-light{% endif %}"
+                            style="min-height: 36px;">
+                        {% if code == 'live' %}🟢 {% elif code == 'completed' %}✅ {% else %}🗓️ {% endif %}{{ label }}
+                    </button>
+                {% endfor %}
+            </form>
+        </div>
+
+        <div class="p-4">
+            <div class="match-versus-grid">
+                <!-- Equipo Local -->
+                <div class="match-team-side">
+                    {% include 'tournament/components/team_avatar.html' with team=match.team_a size='lg' %}
+                    <h4 class="h5 fw-bold mb-0 mt-1">{{ match.team_a.name }}</h4>
+                    <small class="text-muted">Local{% if match.team_a.shirt_color %} · {{ match.team_a.shirt_color|capfirst }}{% endif %}</small>
+                </div>
+
+                <!-- Marcador -->
+                <div class="d-flex flex-column align-items-center gap-2">
+                    <div class="match-score-box {% if match.status == 'live' %}is-live{% elif match.status == 'completed' %}is-completed{% endif %} px-3 py-2">
+                        <span class="match-score-digits" style="font-size: 2rem;">{{ match.score_team_a }} - {{ match.score_team_b }}</span>
+                    </div>
+                    {% if match.status == 'live' %}
+                        <span class="status-pill status-pill-live">
+                            <span class="live-dot" aria-hidden="true"></span>
+                            En Vivo
+                        </span>
+                    {% elif match.status == 'completed' %}
+                        <span class="status-pill status-pill-completed">Finalizado</span>
+                    {% else %}
+                        <span class="status-pill status-pill-scheduled">Por Jugar</span>
+                    {% endif %}
+                </div>
+
+                <!-- Equipo Visitante -->
+                <div class="match-team-side">
+                    {% include 'tournament/components/team_avatar.html' with team=match.team_b size='lg' %}
+                    <h4 class="h5 fw-bold mb-0 mt-1">{{ match.team_b.name }}</h4>
+                    <small class="text-muted">Visitante{% if match.team_b.shirt_color %} · {{ match.team_b.shirt_color|capfirst }}{% endif %}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Columna 1: Registrar Nuevo Gol -->
+        <div class="col-lg-5">
+            <div class="sport-card h-100">
+                <div class="sport-card-header">
+                    <h5 class="h6 fw-bold mb-0">➕ Registrar Gol</h5>
+                </div>
+                <div class="p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_goal">
+
+                        <div class="mb-3">
+                            <label for="playerSelect" class="form-label fw-semibold small">Jugador que anotó</label>
+                            <select name="player_id" id="playerSelect" class="form-select" required>
+                                <option value="">- Selecciona un jugador -</option>
+                                <optgroup label="{{ match.team_a.name }} (Local)">
+                                    {% for p in match.team_a.players.all %}
+                                        <option value="{{ p.id }}">
+                                            #{{ p.number }} - {{ p.name }} {{ p.last_name }} {% if p.is_present %}(✅ Presente){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </optgroup>
+                                <optgroup label="{{ match.team_b.name }} (Visitante)">
+                                    {% for p in match.team_b.players.all %}
+                                        <option value="{{ p.id }}">
+                                            #{{ p.number }} - {{ p.name }} {{ p.last_name }} {% if p.is_present %}(✅ Presente){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" name="is_own_goal" id="isOwnGoalCheck">
+                            <label class="form-check-label fw-semibold small" for="isOwnGoalCheck">
+                                Es Autogol
+                            </label>
+                            <div class="form-text small">
+                                Si se marca, el gol sumará automáticamente al equipo rival y no contará para el ranking de goleadores.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-emerald btn-touch w-100 fw-bold">
+                            ⚽ Sumar Gol al Marcador
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna 2: Listado de Goles Registrados -->
+        <div class="col-lg-7">
+            <div class="sport-card h-100">
+                <div class="sport-card-header">
+                    <h5 class="h6 fw-bold mb-0">📋 Goles Registrados</h5>
+                    <span class="badge bg-brand-soft rounded-pill tabular-nums">{{ match.goal_events.count }} total</span>
+                </div>
+
+                {% with goals=match.goal_events.all %}
+                    {% if goals %}
+                        <ul class="rank-list">
+                            {% for goal in goals %}
+                                <li class="rank-item">
+                                    {% include 'tournament/components/team_avatar.html' with team=goal.team size='sm' %}
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="fw-semibold text-dark d-flex align-items-center gap-1 flex-wrap">
+                                            <span>⚽</span>
+                                            {% if goal.player %}
+                                                <span class="tabular-nums">#{{ goal.player.number }}</span>
+                                                <span>{{ goal.player.name }} {{ goal.player.last_name }}</span>
+                                            {% else %}
+                                                <span>Jugador no especificado</span>
+                                            {% endif %}
+                                            {% if goal.is_own_goal %}
+                                                <span class="captain-pill">Autogol</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="small text-muted tabular-nums">
+                                            Suma para <strong class="text-dark">{{ goal.team.name }}</strong> · {{ goal.created_at|date:"H:i" }} hrs
+                                        </div>
+                                    </div>
+                                    <form method="post" class="d-inline flex-shrink-0" onsubmit="return confirm('¿Quitar este gol del marcador?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_goal">
+                                        <input type="hidden" name="goal_id" value="{{ goal.id }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Quitar gol" style="min-height: 36px;">
+                                            🗑️ Quitar
+                                        </button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚽</div>
+                            <h6 class="fw-bold mb-1">Marcador en cero</h6>
+                            <p class="small mb-0">Aún no se han registrado goles en este partido.</p>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

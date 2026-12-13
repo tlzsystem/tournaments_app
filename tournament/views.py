@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q, Prefetch
 from .models import Tournament, Player, Team, Match, GoalEvent, Group
-from .services import calculate_team_points, get_top_scorers, get_best_goalkeepers, generate_fixture_pdf, generate_players_pdf
+from .services import calculate_team_points, get_top_scorers, get_best_goalkeepers, get_tournament_matches, generate_fixture_pdf, generate_players_pdf
 from .forms import CustomUserCreationForm, EmailAuthenticationForm, TeamLogoForm, PlayerForm, TeamColorForm, StaffMatchForm
 from dal_select2.views import Select2QuerySetView
 
@@ -16,7 +16,7 @@ def tournament_detail(request):
     tournament = Tournament.objects.filter(is_default=True).first()
     groups = tournament.groups.all()
 
-    matches = Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament)).distinct().select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
+    matches = get_tournament_matches(tournament).select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
 
     group_matches = matches.filter(fase='group')
     semifinal_matches = matches.filter(fase='semifinal')
@@ -49,7 +49,7 @@ def tournament_detail_view(request, tournament_id):
     tournament = get_object_or_404(Tournament, id=tournament_id)
     groups = tournament.groups.all()
 
-    matches = Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament)).distinct().select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
+    matches = get_tournament_matches(tournament).select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
     group_matches = matches.filter(fase='group')
     semifinal_matches = matches.filter(fase='semifinal')
     final_matches = matches.filter(fase='final')
@@ -106,7 +106,7 @@ def login_view(request):
 
 def fixture_view_tournament(request, tournament_id):
     tournament = get_object_or_404(Tournament, id=tournament_id)
-    matches = Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament)).distinct().select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
+    matches = get_tournament_matches(tournament).select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
     group_matches = matches.filter(fase='group')
     semifinal_matches = matches.filter(fase='semifinal')
     final_matches = matches.filter(fase='final')
@@ -124,7 +124,7 @@ def fixture_view_tournament(request, tournament_id):
 
 def fixture_view(request):
     tournament = Tournament.objects.filter(is_default=True).first()
-    matches = Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament)).distinct().select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
+    matches = get_tournament_matches(tournament).select_related('team_a', 'team_b', 'group', 'venue').order_by('date')
     group_matches = matches.filter(fase='group')
     semifinal_matches = matches.filter(fase='semifinal')
     final_matches = matches.filter(fase='final')
@@ -420,62 +420,10 @@ def staff_matches_view(request, tournament_id=None):
                 return redirect('tournament:staff_matches_tournament', tournament_id=tournament.id)
             return redirect('tournament:staff_matches')
 
-        elif action == 'add_goal':
-            match_id = request.POST.get('match_id')
-            player_id = request.POST.get('player_id')
-            is_own_goal = request.POST.get('is_own_goal') == 'on'
-
-            match = get_object_or_404(Match, id=match_id)
-            player = get_object_or_404(Player, id=player_id)
-
-            if player.team_id not in (match.team_a_id, match.team_b_id):
-                messages.error(request, "El jugador seleccionado no pertenece a ninguno de los equipos del partido.")
-            else:
-                if is_own_goal:
-                    scoring_team = match.team_b if player.team_id == match.team_a_id else match.team_a
-                else:
-                    scoring_team = player.team
-
-                try:
-                    GoalEvent.objects.create(
-                        match=match,
-                        player=player,
-                        team=scoring_team,
-                        is_own_goal=is_own_goal
-                    )
-                    tipo_gol = " (Autogol)" if is_own_goal else ""
-                    messages.success(
-                        request,
-                        f"⚽ Gol registrado: {player.name} {player.last_name}{tipo_gol} suma para {scoring_team.name}."
-                    )
-                except ValueError as e:
-                    messages.error(request, str(e))
-
-            if tournament_id:
-                return redirect('tournament:staff_matches_tournament', tournament_id=tournament.id)
-            return redirect('tournament:staff_matches')
-
-        elif action == 'delete_goal':
-            goal_id = request.POST.get('goal_id')
-            goal = get_object_or_404(GoalEvent, id=goal_id)
-            player_name = f"{goal.player.name} {goal.player.last_name}" if goal.player else "Jugador"
-            team_name = goal.team.name
-            goal.delete()
-            messages.success(request, f"Se eliminó el gol de {player_name} ({team_name}). Marcador actualizado.")
-
-            if tournament_id:
-                return redirect('tournament:staff_matches_tournament', tournament_id=tournament.id)
-            return redirect('tournament:staff_matches')
-
     matches = (
-        Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament))
-        .distinct()
+        get_tournament_matches(tournament)
         .select_related('team_a', 'team_b', 'group', 'venue')
-        .prefetch_related(
-            Prefetch('goal_events', queryset=GoalEvent.objects.select_related('player', 'team').order_by('created_at')),
-            'team_a__players',
-            'team_b__players',
-        )
+        .prefetch_related('goal_events')
         .order_by('date')
     )
 
@@ -497,6 +445,93 @@ def staff_matches_view(request, tournament_id=None):
     return render(request, 'tournament/staff_matches.html', context)
 
 
+@staff_required
+def staff_match_detail_view(request, match_id, tournament_id=None):
+    match = get_object_or_404(
+        Match.objects.select_related('team_a', 'team_b', 'group', 'venue').prefetch_related(
+            Prefetch('goal_events', queryset=GoalEvent.objects.select_related('player', 'team').order_by('created_at')),
+            'team_a__players',
+            'team_b__players',
+        ),
+        id=match_id,
+    )
+
+    if tournament_id:
+        tournament = get_object_or_404(Tournament, id=tournament_id)
+    elif match.group:
+        tournament = match.group.tournament
+    else:
+        tournament = (
+            Tournament.objects.filter(groups__teams=match.team_a).distinct().first()
+            or Tournament.objects.filter(is_default=True).first()
+        )
+
+    def redirect_to_match():
+        if tournament_id:
+            return redirect('tournament:staff_match_detail_tournament', tournament_id=tournament.id, match_id=match.id)
+        return redirect('tournament:staff_match_detail', match_id=match.id)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'update_status':
+            new_status = request.POST.get('status')
+            valid_statuses = dict(Match.status_choices).keys()
+            if new_status in valid_statuses:
+                match.status = new_status
+                match.save(update_fields=['status', 'updated_at'])
+                messages.success(request, f"Estado del partido actualizado a '{match.get_status_display()}'.")
+            return redirect_to_match()
+
+        elif action == 'add_goal':
+            player_id = request.POST.get('player_id')
+            is_own_goal = request.POST.get('is_own_goal') == 'on'
+
+            player = get_object_or_404(Player, id=player_id)
+
+            if player.team_id not in (match.team_a_id, match.team_b_id):
+                messages.error(request, "El jugador seleccionado no pertenece a ninguno de los equipos del partido.")
+            else:
+                if is_own_goal:
+                    scoring_team = match.team_b if player.team_id == match.team_a_id else match.team_a
+                else:
+                    scoring_team = player.team
+
+                try:
+                    GoalEvent.objects.create(
+                        match=match,
+                        player=player,
+                        team=scoring_team,
+                        is_own_goal=is_own_goal,
+                    )
+                    tipo_gol = " (Autogol)" if is_own_goal else ""
+                    messages.success(
+                        request,
+                        f"⚽ Gol registrado: {player.name} {player.last_name}{tipo_gol} suma para {scoring_team.name}.",
+                    )
+                except ValueError as e:
+                    messages.error(request, str(e))
+
+            return redirect_to_match()
+
+        elif action == 'delete_goal':
+            goal_id = request.POST.get('goal_id')
+            goal = get_object_or_404(GoalEvent, id=goal_id, match=match)
+            player_name = f"{goal.player.name} {goal.player.last_name}" if goal.player else "Jugador"
+            team_name = goal.team.name
+            goal.delete()
+            messages.success(request, f"Se eliminó el gol de {player_name} ({team_name}). Marcador actualizado.")
+            return redirect_to_match()
+
+    context = {
+        'tournament': tournament,
+        'match': match,
+        'status_choices': Match.status_choices,
+    }
+
+    return render(request, 'tournament/staff_match_detail.html', context)
+
+
 def export_fixture_pdf(request, tournament_id=None):
     if tournament_id:
         tournament = get_object_or_404(Tournament, id=tournament_id)
@@ -504,8 +539,7 @@ def export_fixture_pdf(request, tournament_id=None):
         tournament = Tournament.objects.filter(is_default=True).first()
 
     matches = (
-        Match.objects.filter(Q(group__tournament=tournament) | Q(team_a__groups__tournament=tournament))
-        .distinct()
+        get_tournament_matches(tournament)
         .select_related('team_a', 'team_b', 'group', 'venue')
         .order_by('date')
     )

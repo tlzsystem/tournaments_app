@@ -1,62 +1,91 @@
-<div class="col-md-6 col-lg-4">
-    <div class="card shadow-sm border-0 h-100">
-        <!-- Encabezado de la Tarjeta: Estado y Fase/Grupo -->
-        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-            <span class="badge 
-                {% if match.status == 'live' %}bg-danger animate__animated animate__flash{% elif match.status == 'completed' %}bg-secondary{% else %}bg-primary{% endif %}">
-                {{ match.get_status_display }}
-            </span>
-            <small class="text-muted fw-bold">
-                {% if match.fase == 'group' and match.group %}
-                    {{ match.group.name }}
-                {% else %}
-                    {{ match.get_fase_display }}
-                {% endif %}
-            </small>
+<article class="match-card {% if match.status == 'live' %}match-card-live{% endif %} {% if match.fase == 'final' %}match-card-final{% endif %}">
+    <!-- Fila superior: Fase / Grupo, Fecha, Hora y Estado -->
+    <div class="match-card-meta">
+        <div class="match-meta-info">
+            {% if match.fase == 'final' %}
+                <span class="match-phase-tag match-phase-tag-final">🏆 Final</span>
+            {% elif match.fase == 'semifinal' %}
+                <span class="match-phase-tag match-phase-tag-semi">🔥 Semifinal</span>
+            {% elif match.group %}
+                <span class="match-phase-tag">{{ match.group.name }}</span>
+            {% else %}
+                <span class="match-phase-tag">{{ match.get_fase_display }}</span>
+            {% endif %}
+            <span class="tabular-nums">{{ match.date|date:"d/m/Y" }} · {{ match.date|date:"H:i" }} hrs</span>
         </div>
 
-        <div class="card-body py-3">
-            <!-- Enfrentamiento de Equipos -->
-            <div class="row align-items-center text-center">
-                <!-- Equipo A -->
-                <div class="col-5">
-                    {% if match.team_a.logo %}
-                        <img src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}" class="img-fluid mb-1" style="max-height: 45px; object-fit: contain;">
-                    {% else %}
-                        <div class="fs-3 mb-1">🛡️</div>
-                    {% endif %}
-                    <div class="fw-bold text-truncate small" title="{{ match.team_a.name }}">{{ match.team_a.name }}</div>
-                </div>
+        {% if match.status == 'live' %}
+            <span class="status-pill status-pill-live">
+                <span class="live-dot" aria-hidden="true"></span>
+                En Vivo
+            </span>
+        {% elif match.status == 'completed' %}
+            <span class="status-pill status-pill-completed">Finalizado</span>
+        {% else %}
+            <span class="status-pill status-pill-scheduled">Por Jugar</span>
+        {% endif %}
+    </div>
 
-                <!-- Marcador / VS -->
-                <div class="col-2 p-0">
-                    {% if match.status == 'scheduled' %}
-                        <span class="badge bg-outline-dark text-dark border">VS</span>
-                    {% else %}
-                        <div class="fw-bold fs-4 text-nowrap">
-                            {{ match.score_team_a }} - {{ match.score_team_b }}
-                        </div>
-                    {% endif %}
-                </div>
+    <!-- Enfrentamiento: Local vs Visitante -->
+    <div class="match-card-body">
+        <div class="match-versus-grid">
+            <!-- Equipo Local -->
+            <div class="match-team-side">
+                {% include 'tournament/components/team_avatar.html' with team=match.team_a size='md' %}
+                <span class="match-team-name {% if match.status == 'completed' and match.score_team_a > match.score_team_b %}winner-text{% endif %}" title="{{ match.team_a.name }}">
+                    {{ match.team_a.name }}
+                </span>
+            </div>
 
-                <!-- Equipo B -->
-                <div class="col-5">
-                    {% if match.team_b.logo %}
-                        <img src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}" class="img-fluid mb-1" style="max-height: 45px; object-fit: contain;">
-                    {% else %}
-                        <div class="fs-3 mb-1">🛡️</div>
-                    {% endif %}
-                    <div class="fw-bold text-truncate small" title="{{ match.team_b.name }}">{{ match.team_b.name }}</div>
-                </div>
+            <!-- Marcador o VS -->
+            <div class="match-score-box {% if match.status == 'live' %}is-live{% elif match.status == 'completed' %}is-completed{% endif %}">
+                {% if match.status == 'scheduled' %}
+                    <span class="match-vs-text">VS</span>
+                    <span class="match-kickoff-sub tabular-nums">{{ match.date|date:"H:i" }}</span>
+                {% else %}
+                    <span class="match-score-digits">{{ match.score_team_a }} - {{ match.score_team_b }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Equipo Visitante -->
+            <div class="match-team-side">
+                {% include 'tournament/components/team_avatar.html' with team=match.team_b size='md' %}
+                <span class="match-team-name {% if match.status == 'completed' and match.score_team_b > match.score_team_a %}winner-text{% endif %}" title="{{ match.team_b.name }}">
+                    {{ match.team_b.name }}
+                </span>
             </div>
         </div>
+    </div>
 
-        <!-- Pie de la Tarjeta: Fecha, Hora y Sede -->
-        <div class="card-footer bg-white border-top-0 pt-0 text-center text-muted small">
-            <div>📅 {{ match.date|date:"d/m/Y - H:i" }} hrs</div>
-            {% if match.venue %}
-                <div>📍 {{ match.venue.name }}</div>
+    <!-- Pie de tarjeta: Cancha / Sede -->
+    {% if match.venue %}
+        <div class="match-card-footer">
+            <span class="text-truncate" title="{{ match.venue.address|default:match.venue.name }}">
+                📍 {{ match.venue.name }}
+            </span>
+            {% if user.is_staff %}
+                {% if tournament %}
+                    <a href="{% url 'tournament:staff_match_detail_tournament' tournament.id match.id %}" class="text-primary fw-semibold text-decoration-none ms-2 text-nowrap">
+                        Gestionar →
+                    </a>
+                {% else %}
+                    <a href="{% url 'tournament:staff_match_detail' match.id %}" class="text-primary fw-semibold text-decoration-none ms-2 text-nowrap">
+                        Gestionar →
+                    </a>
+                {% endif %}
             {% endif %}
         </div>
-    </div>
-</div>
+    {% elif user.is_staff %}
+        <div class="match-card-footer justify-content-end">
+            {% if tournament %}
+                <a href="{% url 'tournament:staff_match_detail_tournament' tournament.id match.id %}" class="text-primary fw-semibold text-decoration-none text-nowrap">
+                    Gestionar partido →
+                </a>
+            {% else %}
+                <a href="{% url 'tournament:staff_match_detail' match.id %}" class="text-primary fw-semibold text-decoration-none text-nowrap">
+                    Gestionar partido →
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</article>

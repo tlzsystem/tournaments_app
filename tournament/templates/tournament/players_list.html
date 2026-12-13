@@ -1,97 +1,89 @@
 {% extends 'tournament/base.html' %}
 
-{% block title %}Jugadores - Torneo{% endblock %}
+{% block title %}Plantillas - {{ tournament.name|default:"Torneo" }}{% endblock %}
 
 {% block content %}
-<div class="container my-4">
-    <div class="text-center mb-5">
-        <h1 class="fw-bold display-6">Plantillas de Jugadores</h1>
-        <p class="text-muted">Listado general de los futbolistas inscritos por equipo.</p>
-        <div class="d-flex justify-content-center gap-2 mt-3">
-            {% if tournament %}
-                <a href="{% url 'tournament:export_players_pdf_tournament' tournament.id %}" class="btn btn-primary btn-sm fw-semibold px-3">
-                    📄 Descargar Reporte PDF
-                </a>
-                <a href="{% url 'tournament:export_players_pdf_tournament' tournament.id %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold px-3">
-                    🖨️ Vista para Imprimir
-                </a>
-            {% else %}
-                <a href="{% url 'tournament:export_players_pdf' %}" class="btn btn-primary btn-sm fw-semibold px-3">
-                    📄 Descargar Reporte PDF
-                </a>
-                <a href="{% url 'tournament:export_players_pdf' %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold px-3">
-                    🖨️ Vista para Imprimir
-                </a>
-            {% endif %}
+<div class="mx-auto" style="max-width: 1020px;">
+
+    <!-- Hero de Plantillas -->
+    <section class="tournament-hero mb-3 mb-md-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index: 1;">
+            <div>
+                <div class="tournament-hero-badge">👥 Nóminas Oficiales</div>
+                <h1 class="h3 fw-bold mb-1">Plantillas de Jugadores</h1>
+                <p class="mb-0 small text-white-50">
+                    Listado oficial de futbolistas inscritos{% if tournament %} en {{ tournament.name }}{% endif %}.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if tournament %}
+                    <a href="{% url 'tournament:export_players_pdf_tournament' tournament.id %}" class="btn-nav-cta">
+                        📄 Descargar PDF
+                    </a>
+                    <a href="{% url 'tournament:export_players_pdf_tournament' tournament.id %}?inline=1" target="_blank" class="btn-nav-ghost">
+                        🖨️ Imprimir
+                    </a>
+                {% else %}
+                    <a href="{% url 'tournament:export_players_pdf' %}" class="btn-nav-cta">
+                        📄 Descargar PDF
+                    </a>
+                    <a href="{% url 'tournament:export_players_pdf' %}?inline=1" target="_blank" class="btn-nav-ghost">
+                        🖨️ Imprimir
+                    </a>
+                {% endif %}
+            </div>
         </div>
+    </section>
+
+    <!-- Buscador rápido de equipo o jugador -->
+    <div class="filter-bar mb-4">
+        <input type="search" id="rosterSearchInput" class="form-control" placeholder="🔍 Buscar equipo, jugador o número de camiseta...">
     </div>
 
-    <div class="row g-4">
+    <!-- Grilla de Equipos -->
+    <div class="row g-3 g-md-4" id="rostersGrid">
         {% for team in teams %}
-            <div class="col-lg-6">
-                <div class="card shadow-sm border-0 h-100">
+            <div class="col-12 col-lg-6 roster-team-card" data-team-name="{{ team.name|lower }}">
+                <div class="sport-card h-100">
                     <!-- Encabezado del Equipo -->
-                    <div class="card-header text-white d-flex justify-content-between align-items-center py-3">
-                        <div class="d-flex align-items-center">
-                            {% if team.logo %}
-                                <img src="{{ team.logo.url }}" alt="{{ team.name }}" style="height: 35px; width: 35px; object-fit: contain;" class="me-2">
-                            {% else %}
-                                <span class="fs-4 me-2">🛡️</span>
-                            {% endif %}
-                            <div>
-                                <h5 class="mb-0 fw-bold">{{ team.name }}</h5>
+                    <div class="sport-card-header-dark">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            {% include 'tournament/components/team_avatar.html' with team=team size='sm' %}
+                            <div class="min-w-0">
+                                <h5 class="fw-bold text-truncate">{{ team.name }}</h5>
                                 {% if team.shirt_color %}
-                                    <small class="text-light opacity-75">Uniforme: {{ team.shirt_color|capfirst }}</small>
+                                    <div class="small text-white-50">Uniforme: {{ team.shirt_color|capfirst }}</div>
                                 {% endif %}
                             </div>
                         </div>
-                        <span class="badge bg-primary">
-                            {{ team.players.count }} jugador{% if team.players.count != 1 %}es{% endif %}
+                        <span class="badge bg-white bg-opacity-25 text-white rounded-pill tabular-nums flex-shrink-0">
+                            {{ team.players.count }} jug.
                         </span>
                     </div>
 
-                    <!-- Cuerpo de la Tarjeta / Tabla de Jugadores -->
-                    <div class="card-body p-0">
+                    <!-- Listado de Jugadores -->
+                    <div class="p-0">
                         {% with players=team.players.all %}
                             {% if players %}
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle mb-0">
-                                        <thead class="table-light text-muted small">
-                                            <tr>
-                                                <th scope="col" class="text-center" style="width: 15%;">#</th>
-                                                <th scope="col" style="width: 45%;">Jugador</th>
-                                                <th scope="col" style="width: 25%;">Posición</th>
-                                             
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {% for player in players %}
-                                                <tr>
-                                                    <!-- Dorsal -->
-                                                    <td class="text-center fw-bold text-primary">
-                                                        {{ player.number }}
-                                                    </td>
-
-                                                    <!-- Nombre Completo -->
-                                                    <td class="fw-semibold">
-                                                        {{ player.name }} {{ player.last_name }} {% if player.is_captain %} (c) {% endif %}
-                                                    </td>
-
-                                                    <!-- Posición -->
-                                                    <td>
-                                                        <span class="badge bg-secondary">
-                                                            {{ player.get_position_display }}
-                                                        </span>
-                                                    </td>
-                                                
-                                                </tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ul class="rank-list">
+                                    {% for player in players %}
+                                        <li class="rank-item roster-player-row" data-player-text="{{ player.name|lower }} {{ player.last_name|lower }} {{ player.number }}">
+                                            <span class="dorsal-badge">{{ player.number }}</span>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-semibold text-dark d-flex align-items-center gap-1 flex-wrap">
+                                                    <span>{{ player.name }} {{ player.last_name }}</span>
+                                                    {% if player.is_captain %}
+                                                        <span class="captain-pill" title="Capitán">⭐ C</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <span class="position-pill flex-shrink-0">{{ player.get_position_display }}</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
                             {% else %}
-                                <div class="text-center py-4 text-muted small">
-                                    Este equipo aún no ha registrado jugadores en su plantilla.
+                                <div class="empty-state py-4">
+                                    <p class="mb-0 small">Este equipo aún no ha registrado jugadores en su plantilla.</p>
                                 </div>
                             {% endif %}
                         {% endwith %}
@@ -99,11 +91,50 @@
                 </div>
             </div>
         {% empty %}
-            <div class="col-12 text-center py-5 text-muted">
-                <p class="fs-3 mb-2">⚽</p>
-                <p>No se han registrado equipos ni jugadores aún.</p>
+            <div class="col-12">
+                <div class="sport-card empty-state">
+                    <div class="empty-state-icon">👥</div>
+                    <h6 class="fw-bold mb-1">Sin plantillas registradas</h6>
+                    <p class="mb-0 small">No se han registrado equipos ni jugadores aún.</p>
+                </div>
             </div>
         {% endfor %}
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('rosterSearchInput');
+    const teamCards = document.querySelectorAll('.roster-team-card');
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+
+        teamCards.forEach(card => {
+            const teamName = card.getAttribute('data-team-name') || '';
+            const matchesTeam = teamName.includes(query);
+            const playerRows = card.querySelectorAll('.roster-player-row');
+            let visiblePlayers = 0;
+
+            playerRows.forEach(row => {
+                const text = row.getAttribute('data-player-text') || '';
+                if (!query || matchesTeam || text.includes(query)) {
+                    row.classList.remove('d-none');
+                    visiblePlayers++;
+                } else {
+                    row.classList.add('d-none');
+                }
+            });
+
+            if (!query || matchesTeam || visiblePlayers > 0) {
+                card.classList.remove('d-none');
+            } else {
+                card.classList.add('d-none');
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

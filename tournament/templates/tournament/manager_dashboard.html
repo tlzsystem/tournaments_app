@@ -3,69 +3,78 @@
 {% block title %}Panel de Delegado - {{ team.name }}{% endblock %}
 
 {% block content %}
-<div class="row mb-4 align-items-center">
-    <div class="col-md-8">
-        <h2 class="fw-bold mb-1">Panel de Control: {{ team.name }}</h2>
-        <p class="text-muted mb-0">Gestión de plantilla y escudo del equipo</p>
-    </div>
-    <div class="col-md-4 text-md-end mt-3 mt-md-0">
-        <a href="{% url 'tournament:add_player' %}" class="btn btn-success fw-bold">
-            ➕ Agregar Jugador
-        </a>
-    </div>
-</div>
+<div class="mx-auto" style="max-width: 1020px;">
 
-{% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <!-- Hero del Delegado -->
+    <section class="tournament-hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index: 1;">
+            <div class="d-flex align-items-center gap-3">
+                {% include 'tournament/components/team_avatar.html' with team=team size='lg' %}
+                <div>
+                    <div class="tournament-hero-badge">🛡️ Panel de Delegado</div>
+                    <h1 class="h3 fw-bold mb-1">{{ team.name }}</h1>
+                    <p class="mb-0 small text-white-50">
+                        Gestión de plantilla, escudo y color de uniforme
+                    </p>
+                </div>
+            </div>
+            <div>
+                <a href="{% url 'tournament:add_player' %}" class="btn btn-emerald btn-touch rounded-pill px-4 fw-bold">
+                    ➕ Agregar Jugador
+                </a>
+            </div>
         </div>
-    {% endfor %}
-{% endif %}
+    </section>
 
-<div class="row g-4">
-    <!-- Columna Izquierda: Escudo y Color -->
-    <div class="col-lg-4 d-flex flex-column gap-4">
-        
-        <!-- Tarjeta 1: Escudo del Equipo -->
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 text-center">
-                    <h5 class="card-title fw-bold mb-3">Escudo del Equipo</h5>
-                    
-                    <!-- Previsualización -->
-                    <div class="mb-3 d-flex justify-content-center align-items-center bg-light rounded border p-3 position-relative" style="min-height: 180px;">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Columna Izquierda: Escudo y Color -->
+        <div class="col-lg-4 d-flex flex-column gap-4">
+
+            <!-- Escudo del Equipo -->
+            <div class="sport-card">
+                <div class="sport-card-header">
+                    <h5 class="h6 fw-bold mb-0">🛡️ Escudo del Equipo</h5>
+                </div>
+                <div class="p-4 text-center">
+                    <div class="mb-3 d-flex justify-content-center align-items-center bg-light rounded-3 border p-3" style="min-height: 150px;">
                         {% if team.logo %}
-                            <img src="{{ team.logo.url }}" alt="Logo {{ team.name }}" class="img-fluid rounded shadow-sm" style="max-height: 140px; object-fit: contain;">
+                            <img src="{{ team.logo.url }}" alt="Logo {{ team.name }}" class="img-fluid rounded" style="max-height: 120px; object-fit: contain;">
                         {% else %}
-                            <div class="text-muted small">
-                                <span class="d-block mb-1" style="font-size: 3rem;">🛡️</span>
-                                Sin escudo asignado
+                            <div class="d-flex flex-column align-items-center gap-2 text-muted small">
+                                {% include 'tournament/components/team_avatar.html' with team=team size='lg' %}
+                                <span>Sin escudo personalizado</span>
                             </div>
                         {% endif %}
                     </div>
 
                     {% if team.logo %}
-                        <!-- Botón para eliminar escudo actual -->
-                        <div class="mb-3 text-end">
+                        <div class="mb-3">
                             <button type="button" class="btn btn-outline-danger btn-sm w-100" data-bs-toggle="modal" data-bs-target="#deleteLogoModal">
                                 🗑️ Eliminar Escudo Actual
                             </button>
                         </div>
 
-                        <!-- Modal de confirmación para eliminar escudo -->
                         <div class="modal fade text-start" id="deleteLogoModal" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered modal-sm">
-                                <div class="modal-content">
-                                    <div class="modal-header">
+                                <div class="modal-content rounded-4 border-0 shadow">
+                                    <div class="modal-header border-bottom">
                                         <h6 class="modal-title fw-bold">¿Eliminar Escudo?</h6>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                     </div>
-                                    <div class="modal-body small">
-                                        El equipo se quedará sin imagen de perfil hasta que subas una nueva.
+                                    <div class="modal-body small text-muted">
+                                        El equipo mostrará sus iniciales hasta que subas un nuevo escudo.
                                     </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                    <div class="modal-footer border-top">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
                                         <form method="post" class="d-inline">
                                             {% csrf_token %}
                                             <button type="submit" name="delete_logo" class="btn btn-danger btn-sm">Eliminar</button>
@@ -76,131 +85,121 @@
                         </div>
                     {% endif %}
 
-                    <!-- Formulario para subir/actualizar -->
                     <form method="post" enctype="multipart/form-data" class="text-start" id="logoForm">
                         {% csrf_token %}
                         <div class="mb-3">
-                            <label for="{{ logo_form.logo.id_for_label }}" class="form-label small fw-bold">
+                            <label for="{{ logo_form.logo.id_for_label }}" class="form-label small fw-semibold">
                                 {% if team.logo %}Cambiar escudo{% else %}Subir escudo{% endif %}
                             </label>
-                            <input type="file" 
-                                name="{{ logo_form.logo.name }}" 
-                                id="{{ logo_form.logo.id_for_label }}" 
-                                class="form-control form-control-sm" 
-                                accept="image/*" 
-                                required>
+                            <input type="file"
+                                   name="{{ logo_form.logo.name }}"
+                                   id="{{ logo_form.logo.id_for_label }}"
+                                   class="form-control form-control-sm"
+                                   accept="image/*"
+                                   required>
                         </div>
-                        <button type="submit" name="update_logo" class="btn btn-outline-primary btn-sm w-100 fw-bold">
+                        <button type="submit" name="update_logo" class="btn btn-outline-primary btn-touch w-100">
                             {% if team.logo %}Actualizar Logo{% else %}Subir Logo{% endif %}
                         </button>
                     </form>
                 </div>
             </div>
 
-        <!-- Tarjeta 2: Color del Uniforme -->
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4 text-center">
-                <h5 class="card-title fw-bold mb-2">Color del Uniforme</h5>
-                <p class="fs-5 text-primary fw-bold mb-3">{{ team.shirt_color|title|default:"Sin definir" }}</p>
-
-                <form method="post" class="text-start">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="{{ color_form.shirt_color.id_for_label }}" class="form-label small fw-bold">Actualizar color del uniforme</label>
-                        <input type="text" 
-                               name="{{ color_form.shirt_color.name }}" 
-                               id="{{ color_form.shirt_color.id_for_label }}"
-                               value="{{ color_form.shirt_color.value|default_if_none:'' }}" 
-                               class="form-control form-control-sm" 
-                               placeholder="Ej: Rojo, Azul, Verde"
-                               required>
+            <!-- Color del Uniforme -->
+            <div class="sport-card">
+                <div class="sport-card-header">
+                    <h5 class="h6 fw-bold mb-0">👕 Color del Uniforme</h5>
+                </div>
+                <div class="p-4">
+                    <div class="text-center mb-3">
+                        <span class="badge bg-brand-soft fs-6 px-3 py-2 rounded-pill">
+                            {{ team.shirt_color|title|default:"Sin definir" }}
+                        </span>
                     </div>
-                    <button type="submit" name="update_color" class="btn btn-outline-primary btn-sm w-100 fw-bold">
-                        Actualizar Color
-                    </button>
-                </form>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ color_form.shirt_color.id_for_label }}" class="form-label small fw-semibold">Actualizar color</label>
+                            <input type="text"
+                                   name="{{ color_form.shirt_color.name }}"
+                                   id="{{ color_form.shirt_color.id_for_label }}"
+                                   value="{{ color_form.shirt_color.value|default_if_none:'' }}"
+                                   class="form-control form-control-sm"
+                                   placeholder="Ej: Rojo, Azul, Verde"
+                                   required>
+                        </div>
+                        <button type="submit" name="update_color" class="btn btn-outline-primary btn-touch w-100">
+                            Guardar Color
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
 
-    </div>
-
-    <!-- Columna Derecha: Lista de Jugadores -->
-    <div class="col-lg-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="card-title fw-bold mb-0">Plantilla de Jugadores ({{ players.count }})</h5>
+        <!-- Columna Derecha: Lista de Jugadores -->
+        <div class="col-lg-8">
+            <div class="sport-card">
+                <div class="sport-card-header-dark">
+                    <h5 class="fw-bold mb-0">👥 Plantilla de Jugadores</h5>
+                    <span class="badge bg-white bg-opacity-25 text-white rounded-pill tabular-nums">{{ players.count }} inscritos</span>
                 </div>
 
                 {% if players %}
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th scope="col" class="text-center" style="width: 60px;">#</th>
-                                    <th scope="col">Nombre</th>
-                                    <th scope="col">Posición</th>
-                                    <th scope="col" class="text-center">Capitán</th>
-                                    <th scope="col" class="text-end" style="width: 120px;">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for player in players %}
-                                    <tr>
-                                        <td class="text-center fw-bold">{{ player.number|default:"-" }}</td>
-                                        <td>{{ player.name }} {{ player.last_name }}</td>
-                                        <td>
-                                            <span class="badge bg-secondary text-wrap">{{ player.get_position_display|default:"Sin definir" }}</span>
-                                        </td>
-                                        <td class="text-center">
-                                            {% if player.is_captain %}
-                                                <span class="badge bg-warning text-dark">⭐ Capitán</span>
-                                            {% else %}
-                                                <span class="text-muted">-</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-end">
-                                            <div class="btn-group btn-group-sm" role="group">
-                                                <a href="{% url 'tournament:edit_player' player.id %}" class="btn btn-outline-primary" title="Editar">
-                                                    ✏️
-                                                </a>
-                                                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ player.id }}" title="Eliminar">
-                                                    🗑️
-                                                </button>
-                                            </div>
+                    <ul class="rank-list">
+                        {% for player in players %}
+                            <li class="rank-item">
+                                <span class="dorsal-badge">{{ player.number|default:"-" }}</span>
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="fw-bold text-dark d-flex align-items-center gap-1 flex-wrap">
+                                        <span>{{ player.name }} {{ player.last_name }}</span>
+                                        {% if player.is_captain %}
+                                            <span class="captain-pill">⭐ Capitán</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="position-pill">{{ player.get_position_display|default:"Sin definir" }}</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-1 flex-shrink-0">
+                                    <a href="{% url 'tournament:edit_player' player.id %}" class="btn btn-outline-primary btn-sm" title="Editar" aria-label="Editar {{ player.name }}">
+                                        ✏️
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ player.id }}" title="Eliminar" aria-label="Eliminar {{ player.name }}">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </li>
 
-                                            <!-- Modal de Confirmación -->
-                                            <div class="modal fade text-start" id="deleteModal{{ player.id }}" tabindex="-1" aria-hidden="true">
-                                                <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title">Confirmar Eliminación</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                        </div>
-                                                        <div class="modal-body">
-                                                            ¿Estás seguro de que deseas eliminar a <strong>{{ player.name }} {{ player.last_name }}</strong> del equipo?
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                                                            <form action="{% url 'tournament:delete_player' player.id %}" method="post" class="d-inline">
-                                                                {% csrf_token %}
-                                                                <button type="submit" class="btn btn-danger btn-sm">Eliminar Jugador</button>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                            <!-- Modal de Confirmación -->
+                            <div class="modal fade text-start" id="deleteModal{{ player.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content rounded-4 border-0 shadow">
+                                        <div class="modal-header border-bottom">
+                                            <h5 class="modal-title fw-bold">Confirmar Eliminación</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            ¿Estás seguro de que deseas eliminar a <strong>{{ player.name }} {{ player.last_name }}</strong> del equipo?
+                                        </div>
+                                        <div class="modal-footer border-top">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                            <form action="{% url 'tournament:delete_player' player.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger btn-sm">Eliminar Jugador</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </ul>
                 {% else %}
-                    <div class="text-center py-5 text-muted">
-                        <p class="mb-2" style="font-size: 2.5rem;">⚽</p>
-                        <p class="mb-3">Aún no has agregado jugadores a tu plantilla.</p>
-                        <a href="{% url 'tournament:add_player' %}" class="btn btn-primary btn-sm">Agregar el primer jugador</a>
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚽</div>
+                        <h6 class="fw-bold mb-1">Plantilla vacía</h6>
+                        <p class="small mb-3">Aún no has agregado jugadores a tu equipo.</p>
+                        <a href="{% url 'tournament:add_player' %}" class="btn btn-primary btn-touch px-4">Agregar primer jugador</a>
                     </div>
                 {% endif %}
             </div>
@@ -209,7 +208,6 @@
 </div>
 
 <script>
-// Validaciones JS básicas de Bootstrap para que se marque el input si no se seleccionó archivo
 document.getElementById('logoForm').addEventListener('submit', function (event) {
     if (!this.checkValidity()) {
         event.preventDefault();

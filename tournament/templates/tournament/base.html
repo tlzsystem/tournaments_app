@@ -3,113 +3,176 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Torneo{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4C1D95">
+    <title>{% block title %}Voy A Cambiar - Torneo{% endblock %}</title>
+
+    <!-- Google Fonts: Outfit (Deportivo / Títulos y Marcadores) + Inter (Datos y Tablas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'tournament/css/styles.css' %}">
 </head>
-<body class="bg-light d-flex flex-column min-vh-100 overflow-x-hidden">
+<body class="d-flex flex-column min-vh-100 overflow-x-hidden">
 
-        <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm sticky-top w-100">
+    {% with current_url=request.resolver_match.url_name %}
+    <!-- Barra de Navegación Superior -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar w-100">
             <div class="container">
                 <!-- Marca / Logo principal -->
-                <a class="navbar-brand fw-bold text-dark fs-4" href="{% url 'tournament:tournament_index' %}">
-                    <img src="https://res.cloudinary.com/z5cxwrjc/image/upload/f_auto/q_auto/media/team_logos/voy_a_cambiar_yuqjyq.png" alt="Logo Torneo" height="40" class="d-inline-block align-text-top me-2">
-                 Voy A Cambiar
+                <a class="navbar-brand" href="{% if tournament %}{% url 'tournament:tournament_detail' tournament.id %}{% else %}{% url 'tournament:tournament_index' %}{% endif %}">
+                    <span class="brand-logo-wrap">
+                        <img src="https://res.cloudinary.com/z5cxwrjc/image/upload/f_auto/q_auto/media/team_logos/voy_a_cambiar_yuqjyq.png" alt="Logo Voy A Cambiar">
+                    </span>
+                    <span>Voy A Cambiar</span>
                 </a>
 
-                <!-- Botón para móviles -->
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
+                <!-- Acceso rápido móvil en la derecha + Menú hamburguesa -->
+                <div class="d-flex align-items-center gap-2 d-lg-none">
+                    {% if not user.is_authenticated %}
+                        <a class="btn-nav-cta" href="{% url 'tournament:login' %}">Ingresar</a>
+                    {% endif %}
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Abrir menú">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
 
                 <!-- Enlaces de navegación -->
                 <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 fw-semibold">
-                    <li class="nav-item">
-                        {% if tournament %}
-                            <a class="nav-link text-dark" href="{% url 'tournament:tournament_detail' tournament.id %}">Home</a>
-                        {% else %}
-                            <a class="nav-link text-dark" href="{% url 'tournament:tournament_index' %}">Home</a>
-                        {% endif %}
-                    
-                    </li>
-                    <li class="nav-item">
-                        {% if tournament %}
-                            <a class="nav-link text-dark" href="{% url 'tournament:players_list_tournament' tournament.id  %}">Plantillas</a>
-                         {% else %}
-                        <a class="nav-link text-dark" href="{% url 'tournament:players_list'  %}">Plantillas</a>
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1 gap-lg-2 pt-3 pt-lg-0 pb-2 pb-lg-0">
+                        <li class="nav-item">
+                            {% if tournament %}
+                                <a class="nav-link {% if current_url == 'tournament_detail' or current_url == 'tournament_index' %}active{% endif %}" href="{% url 'tournament:tournament_detail' tournament.id %}">Inicio</a>
+                            {% else %}
+                                <a class="nav-link {% if current_url == 'tournament_index' %}active{% endif %}" href="{% url 'tournament:tournament_index' %}">Inicio</a>
+                            {% endif %}
+                        </li>
+                        <li class="nav-item">
+                            {% if tournament %}
+                                <a class="nav-link {% if current_url == 'fixture_list_tournament' or current_url == 'fixture_list' %}active{% endif %}" href="{% url 'tournament:fixture_list_tournament' tournament.id %}">Fixture</a>
+                            {% else %}
+                                <a class="nav-link {% if current_url == 'fixture_list' %}active{% endif %}" href="{% url 'tournament:fixture_list' %}">Fixture</a>
+                            {% endif %}
+                        </li>
+                        <li class="nav-item">
+                            {% if tournament %}
+                                <a class="nav-link {% if current_url == 'players_list_tournament' or current_url == 'players_list' %}active{% endif %}" href="{% url 'tournament:players_list_tournament' tournament.id %}">Plantillas</a>
+                            {% else %}
+                                <a class="nav-link {% if current_url == 'players_list' %}active{% endif %}" href="{% url 'tournament:players_list' %}">Plantillas</a>
+                            {% endif %}
+                        </li>
 
-                        {% endif %}
-                    
-                    </li>
-                      <li class="nav-item">
-                        {% if tournament %}
-                            <a class="nav-link text-dark" href="{% url 'tournament:fixture_list_tournament' tournament.id  %}">Fixture</a>
+                        {% if user.is_authenticated %}
+                            {% if user.is_staff %}
+                                <li class="nav-item">
+                                    {% if tournament %}
+                                        <a class="btn-nav-ghost w-100 w-lg-auto" href="{% url 'tournament:attendance_check_tournament' tournament.id %}">
+                                            📋 Asistencia
+                                        </a>
+                                    {% else %}
+                                        <a class="btn-nav-ghost w-100 w-lg-auto" href="{% url 'tournament:attendance_check' %}">
+                                            📋 Asistencia
+                                        </a>
+                                    {% endif %}
+                                </li>
+                                <li class="nav-item">
+                                    {% if tournament %}
+                                        <a class="btn-nav-ghost w-100 w-lg-auto" href="{% url 'tournament:staff_matches_tournament' tournament.id %}">
+                                            ⚽ Partidos (Staff)
+                                        </a>
+                                    {% else %}
+                                        <a class="btn-nav-ghost w-100 w-lg-auto" href="{% url 'tournament:staff_matches' %}">
+                                            ⚽ Partidos (Staff)
+                                        </a>
+                                    {% endif %}
+                                </li>
+                            {% endif %}
+
+                            {% if user.is_team_manager %}
+                                <li class="nav-item">
+                                    <a class="btn-nav-ghost w-100 w-lg-auto" href="{% url 'tournament:manager_dashboard' %}">
+                                        🛡️ Panel Delegado
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            <li class="nav-item">
+                                <form method="post" action="{% url 'logout' %}" class="d-grid d-lg-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-nav-cta w-100 w-lg-auto">Cerrar Sesión</button>
+                                </form>
+                            </li>
                         {% else %}
-                            <a class="nav-link text-dark" href="{% url 'tournament:fixture_list' %}">Fixture</a>
+                            <li class="nav-item d-none d-lg-block">
+                                <a class="btn-nav-cta" href="{% url 'tournament:login' %}">Ingresar</a>
+                            </li>
                         {% endif %}
-                  
-                    </li>
-                    {% if user.is_authenticated %}
-                    {% if user.is_staff %}
-                        <li class="nav-item ms-lg-2">
-                            {% if tournament %}
-                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:attendance_check_tournament' tournament.id %}">
-                                    📋 Asistencia
-                                </a>
-                            {% else %}
-                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:attendance_check' %}">
-                                    📋 Asistencia
-                                </a>
-                            {% endif %}
-                        </li>
-                        <li class="nav-item ms-lg-2">
-                            {% if tournament %}
-                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:staff_matches_tournament' tournament.id %}">
-                                    ⚽ Partidos (Staff)
-                                </a>
-                            {% else %}
-                                <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:staff_matches' %}">
-                                    ⚽ Partidos (Staff)
-                                </a>
-                            {% endif %}
-                        </li>
-                    {% endif %}
-                    {% if user.is_team_manager %}
-                        <li class="nav-item ms-lg-2">
-                        <a class="btn btn-outline-primary rounded-pill px-3" href="{% url 'tournament:manager_dashboard' %}">
-                            Panel Delegado
-                        </a>
-                        </li>
-                    {% endif %}
-                    <li class="nav-item ms-lg-2">
-                        <form method="post" action="{% url 'logout' %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary rounded-pill px-3">Cerrar Sesión</button>
-                        </form>
-                    </li>
-                    {% else %}
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn btn-primary rounded-pill px-3" href="{% url 'tournament:login' %}">Ingresar</a>
-                    </li>
-                    {% endif %}
-                </ul>
+                    </ul>
                 </div>
             </div>
-            </nav>
-    
+        </nav>
+    </header>
 
-    <main class="container py-4 flex-grow-1 w-100">
+    <!-- Contenido Principal -->
+    <main class="container py-3 py-md-4 flex-grow-1 w-100">
         {% block content %}
         {% endblock %}
     </main>
-    <footer class="bg-dark text-light py-3 mt-auto w-100">
+
+    <!-- Footer -->
+    <footer class="app-footer mt-auto w-100">
         <div class="container text-center">
-            &copy; {{ current_year }} Voy A Cambiar. Todos los derechos reservados.  Desarrollado por <a href="https://samueltoloza.cl" class="text-light text-decoration-none">Samuel Toloza</a>.
+            &copy; {{ current_year|default:"2026" }} <strong>Voy A Cambiar</strong>. Todos los derechos reservados. Desarrollado por <a href="https://samueltoloza.cl" target="_blank" rel="noopener">Samuel Toloza</a>.
         </div>
     </footer>
+
+    <!-- Barra de Navegación Inferior Fija (Solo Móviles < 992px) -->
+    <nav class="mobile-bottom-nav d-lg-none" aria-label="Navegación rápida móvil">
+        <div class="mobile-bottom-nav-inner">
+            <a class="mobile-nav-item {% if current_url == 'tournament_index' or current_url == 'tournament_detail' %}active{% endif %}"
+               href="{% if tournament %}{% url 'tournament:tournament_detail' tournament.id %}{% else %}{% url 'tournament:tournament_index' %}{% endif %}">
+                <span class="nav-icon" aria-hidden="true">🏆</span>
+                <span>Torneo</span>
+            </a>
+
+            <a class="mobile-nav-item {% if current_url == 'fixture_list' or current_url == 'fixture_list_tournament' %}active{% endif %}"
+               href="{% if tournament %}{% url 'tournament:fixture_list_tournament' tournament.id %}{% else %}{% url 'tournament:fixture_list' %}{% endif %}">
+                <span class="nav-icon" aria-hidden="true">📅</span>
+                <span>Fixture</span>
+            </a>
+
+            <a class="mobile-nav-item {% if current_url == 'players_list' or current_url == 'players_list_tournament' %}active{% endif %}"
+               href="{% if tournament %}{% url 'tournament:players_list_tournament' tournament.id %}{% else %}{% url 'tournament:players_list' %}{% endif %}">
+                <span class="nav-icon" aria-hidden="true">👥</span>
+                <span>Plantillas</span>
+            </a>
+
+            {% if user.is_authenticated and user.is_staff %}
+                <a class="mobile-nav-item {% if current_url == 'staff_matches' or current_url == 'staff_matches_tournament' or current_url == 'staff_match_detail' or current_url == 'staff_match_detail_tournament' %}active{% endif %}"
+                   href="{% if tournament %}{% url 'tournament:staff_matches_tournament' tournament.id %}{% else %}{% url 'tournament:staff_matches' %}{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">⚽</span>
+                    <span>Staff</span>
+                </a>
+            {% elif user.is_authenticated and user.is_team_manager %}
+                <a class="mobile-nav-item {% if current_url == 'manager_dashboard' or current_url == 'add_player' or current_url == 'edit_player' %}active{% endif %}"
+                   href="{% url 'tournament:manager_dashboard' %}">
+                    <span class="nav-icon" aria-hidden="true">🛡️</span>
+                    <span>Mi Equipo</span>
+                </a>
+            {% else %}
+                <a class="mobile-nav-item {% if current_url == 'login' or current_url == 'register' %}active{% endif %}"
+                   href="{% url 'tournament:login' %}">
+                    <span class="nav-icon" aria-hidden="true">👤</span>
+                    <span>Ingresar</span>
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endwith %}
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

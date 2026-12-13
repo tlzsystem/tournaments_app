@@ -1,305 +1,152 @@
 {% extends 'tournament/base.html' %}
 
-{% block title %}Fixture - Torneo{% endblock %}
+{% block title %}Fixture - {{ tournament.name|default:"Torneo" }}{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 1000px; margin: 0 auto;">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      
-        <a href="{% url 'tournament:tournament_index' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
-        <div class="d-flex gap-2">
-            {% if tournament %}
-                <a href="{% url 'tournament:export_fixture_pdf_tournament' tournament.id %}" class="btn btn-primary btn-sm fw-semibold">
-                    📄 Descargar PDF
-                </a>
-                <a href="{% url 'tournament:export_fixture_pdf_tournament' tournament.id %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
-                    🖨️ Imprimir
-                </a>
-            {% else %}
-                <a href="{% url 'tournament:export_fixture_pdf' %}" class="btn btn-primary btn-sm fw-semibold">
-                    📄 Descargar PDF
-                </a>
-                <a href="{% url 'tournament:export_fixture_pdf' %}?inline=1" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
-                    🖨️ Imprimir
-                </a>
-            {% endif %}
+<div class="mx-auto" style="max-width: 1020px;">
+
+    <!-- Cabecera Deportiva del Fixture -->
+    <section class="tournament-hero mb-3 mb-md-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index: 1;">
+            <div>
+                <div class="tournament-hero-badge">📅 Calendario Oficial</div>
+                <h1 class="h3 fw-bold mb-1">Fixture y Resultados</h1>
+                <p class="mb-0 small text-white-50">
+                    Programación de partidos{% if tournament %} · {{ tournament.name }}{% endif %}.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if tournament %}
+                    <a href="{% url 'tournament:export_fixture_pdf_tournament' tournament.id %}" class="btn-nav-cta">
+                        📄 Descargar PDF
+                    </a>
+                    <a href="{% url 'tournament:export_fixture_pdf_tournament' tournament.id %}?inline=1" target="_blank" class="btn-nav-ghost">
+                        🖨️ Imprimir
+                    </a>
+                {% else %}
+                    <a href="{% url 'tournament:export_fixture_pdf' %}" class="btn-nav-cta">
+                        📄 Descargar PDF
+                    </a>
+                    <a href="{% url 'tournament:export_fixture_pdf' %}?inline=1" target="_blank" class="btn-nav-ghost">
+                        🖨️ Imprimir
+                    </a>
+                {% endif %}
+            </div>
         </div>
+    </section>
+
+    <!-- Pestañas Deslizables por Fase (Mobile-First) -->
+    <div class="pill-tabs-scroll mb-4" role="group" aria-label="Filtrar fixture por fase">
+        <button type="button" class="pill-tab-btn active fixture-phase-btn" data-phase="all">
+            <span>📋 Todas las Fases</span>
+        </button>
+        <button type="button" class="pill-tab-btn fixture-phase-btn" data-phase="group">
+            <span>⚽ Fase de Grupos</span>
+            <span class="pill-tab-count">{{ group_matches|length }}</span>
+        </button>
+        <button type="button" class="pill-tab-btn fixture-phase-btn" data-phase="semifinal">
+            <span>🔥 Semifinales</span>
+            <span class="pill-tab-count">{{ semifinal_matches|length }}</span>
+        </button>
+        <button type="button" class="pill-tab-btn fixture-phase-btn" data-phase="final">
+            <span>🏆 Gran Final</span>
+            <span class="pill-tab-count">{{ final_matches|length }}</span>
+        </button>
     </div>
 
-                  <div class="container my-4">
-            <div class="text-center mb-5">
-                <h1 class="fw-bold display-6">Calendario y Resultados del Torneo</h1>
-                <p class="text-muted">Programación de partidos ordenada por fecha y separada por fases.</p>
-            </div>
-
-            <!-- TABLA 1: FASE DE GRUPOS -->
-            <div class="mb-5">
-                <h3 class="fw-bold text-primary mb-3">⚽ Fase de Grupos</h3>
-                <div class="card shadow-sm border-0">
-                    <div class="card-body p-0">
-                        {% if group_matches %}
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-dark">
-                                        <tr>
-                                            <th style="width: 15%;" class="ps-3">Fecha / Hora</th>
-                                            <th style="width: 15%;" class="text-center">Grupo</th>
-                                            <th style="width: 26%;" class="text-end">Local</th>
-                                            <th style="width: 12%;" class="text-center">Resultado</th>
-                                            <th style="width: 26%;" class="text-start">Visitante</th>
-                                            <th style="width: 6%;" class="text-center pe-3">Sede</th>
-                                            <th style="width: 6%;" class="text-center pe-3">Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for match in group_matches %}
-                                            <tr>
-                                                <!-- Fecha y Hora -->
-                                                <td class="ps-3">
-                                                    <div class="fw-bold text-dark">{{ match.date|date:"d/m/Y" }}</div>
-                                                    <small class="text-muted">🕒 {{ match.date|date:"H:i" }} hrs</small>
-                                                </td>
-
-                                                <!-- Grupo -->
-                                                <td class="text-center">
-                                                    {% if match.group %}
-                                                        <span class="badge bg-primary">{{ match.group.name }}</span>
-                                                    {% else %}
-                                                        <span class="badge bg-secondary">-</span>
-                                                    {% endif %}
-                                                </td>
-
-                                                <!-- Equipo Local -->
-                                                <td class="text-end fw-semibold fs-6">
-                                                    <span class="me-2">{{ match.team_a.name }}</span>
-                                                    {% if match.team_a.logo %}
-                                                        <img src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}" style="height: 28px; width: 28px; object-fit: contain;">
-                                                    {% else %}
-                                                        <span class="small">🛡️</span>
-                                                    {% endif %}
-                                                </td>
-
-                                                <!-- Marcador / Estado -->
-                                                <td class="text-center">
-                                                    {% if match.status == 'scheduled' %}
-                                                        <span class="badge bg-light text-dark border">VS</span>
-                                                    {% else %}
-                                                        <span class="badge bg-dark fs-6 px-3 py-1">
-                                                            {{ match.score_team_a }} - {{ match.score_team_b }}
-                                                        </span>
-                                                        {% if match.status == 'live' %}
-                                                            <div class="badge bg-danger small mt-1">EN VIVO</div>
-                                                        {% endif %}
-                                                    {% endif %}
-                                                </td>
-
-                                                <!-- Equipo Visitante -->
-                                                <td class="text-start fw-semibold fs-6">
-                                                    {% if match.team_b.logo %}
-                                                        <img src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}" style="height: 28px; width: 28px; object-fit: contain;" class="me-2">
-                                                    {% else %}
-                                                        <span class="small me-2">🛡️</span>
-                                                    {% endif %}
-                                                    <span>{{ match.team_b.name }}</span>
-                                                </td>
-
-                                                <!-- Sede -->
-                                                <td class="text-center pe-3 small text-muted">
-                                                    {% if match.venue %}
-                                                        <span title="{{ match.venue.address }}">{{ match.venue.name }}</span>
-                                                    {% else %}
-                                                        -
-                                                    {% endif %}
-                                                </td>
-                                                 <td>
-                                                    {% if match.status == 'scheduled' %}
-                                                        <span class="badge bg-outline-dark text-dark border">Programado</span>
-                                                    {% elif match.status == 'live' %}
-                                                        <span class="badge bg-danger">En Vivo</span>
-                                                    {% elif match.status == 'completed' %}
-                                                        <span class="badge bg-secondary">Finalizado</span>
-                                                    {% else %}
-                                                        <span class="badge bg-light text-dark border">Desconocido</span>
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        {% else %}
-                            <div class="text-center py-4 text-muted">
-                                No hay partidos programados para la Fase de Grupos.
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- TABLA 2: SEMIFINALES -->
-            <div class="mb-5">
-                <h3 class="fw-bold text-primary mb-3">🔥 Semifinales</h3>
-                <div class="card shadow-sm border-0">
-                    <div class="card-body p-0">
-                        {% if semifinal_matches %}
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-dark">
-                                        <tr>
-                                            <th style="width: 15%;" class="ps-3">Fecha / Hora</th>
-                                            <th style="width: 15%;" class="text-center">Fase</th>
-                                            <th style="width: 26%;" class="text-end">Local</th>
-                                            <th style="width: 12%;" class="text-center">Resultado</th>
-                                            <th style="width: 26%;" class="text-start">Visitante</th>
-                                            <th style="width: 6%;" class="text-center pe-3">Sede</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for match in semifinal_matches %}
-                                            <tr>
-                                                <td class="ps-3">
-                                                    <div class="fw-bold text-dark">{{ match.date|date:"d/m/Y" }}</div>
-                                                    <small class="text-muted">🕒 {{ match.date|date:"H:i" }} hrs</small>
-                                                </td>
-
-                                                <td class="text-center">
-                                                    <span class="badge bg-warning text-dark">Semifinal</span>
-                                                </td>
-
-                                                <td class="text-end fw-semibold fs-6">
-                                                    <span class="me-2">{{ match.team_a.name }}</span>
-                                                    {% if match.team_a.logo %}
-                                                        <img src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}" style="height: 28px; width: 28px; object-fit: contain;">
-                                                    {% else %}
-                                                        <span class="small">🛡️</span>
-                                                    {% endif %}
-                                                </td>
-
-                                                <td class="text-center">
-                                                    {% if match.status == 'scheduled' %}
-                                                        <span class="badge bg-light text-dark border">VS</span>
-                                                    {% else %}
-                                                        <span class="badge bg-dark fs-6 px-3 py-1">
-                                                            {{ match.score_team_a }} - {{ match.score_team_b }}
-                                                        </span>
-                                                        {% if match.status == 'live' %}
-                                                            <div class="badge bg-danger small mt-1">EN VIVO</div>
-                                                        {% endif %}
-                                                    {% endif %}
-                                                </td>
-
-                                                <td class="text-start fw-semibold fs-6">
-                                                    {% if match.team_b.logo %}
-                                                        <img src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}" style="height: 28px; width: 28px; object-fit: contain;" class="me-2">
-                                                    {% else %}
-                                                        <span class="small me-2">🛡️</span>
-                                                    {% endif %}
-                                                    <span>{{ match.team_b.name }}</span>
-                                                </td>
-
-                                                <td class="text-center pe-3 small text-muted">
-                                                    {% if match.venue %}
-                                                        <span title="{{ match.venue.address }}">{{ match.venue.name }}</span>
-                                                    {% else %}
-                                                        -
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        {% else %}
-                            <div class="text-center py-4 text-muted">
-                                Aún no se han definido los partidos de Semifinales.
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- TABLA 3: GRAN FINAL -->
-            <div class="mb-5">
-                <h3 class="fw-bold text-primary mb-3">🏆 Gran Final</h3>
-                <div class="card shadow-sm border-2 border-warning">
-                    <div class="card-body p-0">
-                        {% if final_matches %}
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-dark">
-                                        <tr>
-                                            <th style="width: 15%;" class="ps-3">Fecha / Hora</th>
-                                            <th style="width: 15%;" class="text-center">Fase</th>
-                                            <th style="width: 26%;" class="text-end">Local</th>
-                                            <th style="width: 12%;" class="text-center">Resultado</th>
-                                            <th style="width: 26%;" class="text-start">Visitante</th>
-                                            <th style="width: 6%;" class="text-center pe-3">Sede</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for match in final_matches %}
-                                            <tr class="bg-light">
-                                                <td class="ps-3">
-                                                    <div class="fw-bold text-dark">{{ match.date|date:"d/m/Y" }}</div>
-                                                    <small class="text-muted">🕒 {{ match.date|date:"H:i" }} hrs</small>
-                                                </td>
-
-                                                <td class="text-center">
-                                                    <span class="badge bg-danger">Final</span>
-                                                </td>
-
-                                                <td class="text-end fw-bold fs-6 text-primary">
-                                                    <span class="me-2">{{ match.team_a.name }}</span>
-                                                    {% if match.team_a.logo %}
-                                                        <img src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}" style="height: 28px; width: 28px; object-fit: contain;">
-                                                    {% else %}
-                                                        <span class="small">🛡️</span>
-                                                    {% endif %}
-                                                </td>
-
-                                                <td class="text-center">
-                                                    {% if match.status == 'scheduled' %}
-                                                        <span class="badge bg-light text-dark border">VS</span>
-                                                    {% else %}
-                                                        <span class="badge bg-warning text-dark fs-6 px-3 py-1">
-                                                            {{ match.score_team_a }} - {{ match.score_team_b }}
-                                                        </span>
-                                                        {% if match.status == 'live' %}
-                                                            <div class="badge bg-danger small mt-1">EN VIVO</div>
-                                                        {% endif %}
-                                                    {% endif %}
-                                                </td>
-
-                                                <td class="text-start fw-bold fs-6 text-primary">
-                                                    {% if match.team_b.logo %}
-                                                        <img src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}" style="height: 28px; width: 28px; object-fit: contain;" class="me-2">
-                                                    {% else %}
-                                                        <span class="small me-2">🛡️</span>
-                                                    {% endif %}
-                                                    <span>{{ match.team_b.name }}</span>
-                                                </td>
-
-                                                <td class="text-center pe-3 small text-muted">
-                                                    {% if match.venue %}
-                                                        <span title="{{ match.venue.address }}">{{ match.venue.name }}</span>
-                                                    {% else %}
-                                                        -
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        {% else %}
-                            <div class="text-center py-4 text-muted">
-                                Aún no se ha definido la Gran Final.
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
+    <!-- SECCIÓN 1: FASE DE GRUPOS -->
+    <section class="mb-4 fixture-phase-section" data-phase="group">
+        <div class="section-heading">
+            <h3><span>⚽</span> Fase de Grupos</h3>
+            <span class="badge bg-brand-soft rounded-pill tabular-nums">{{ group_matches|length }} partidos</span>
         </div>
+
+        {% if group_matches %}
+            <div class="row g-3">
+                {% for match in group_matches %}
+                    <div class="col-12 col-md-6">
+                        {% include 'tournament/components/match_card.html' with match=match %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sport-card empty-state">
+                <div class="empty-state-icon">⚽</div>
+                <h6 class="fw-bold mb-1">Sin partidos en Fase de Grupos</h6>
+                <p class="mb-0 small">No hay encuentros programados por el momento.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- SECCIÓN 2: SEMIFINALES -->
+    <section class="mb-4 fixture-phase-section" data-phase="semifinal">
+        <div class="section-heading">
+            <h3><span>🔥</span> Semifinales</h3>
+            <span class="badge bg-brand-soft rounded-pill tabular-nums">{{ semifinal_matches|length }} partidos</span>
+        </div>
+
+        {% if semifinal_matches %}
+            <div class="row g-3">
+                {% for match in semifinal_matches %}
+                    <div class="col-12 col-md-6">
+                        {% include 'tournament/components/match_card.html' with match=match %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sport-card empty-state">
+                <div class="empty-state-icon">🔥</div>
+                <h6 class="fw-bold mb-1">Semifinales por definir</h6>
+                <p class="mb-0 small">Aún no se han programado los cruces de semifinales.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- SECCIÓN 3: GRAN FINAL -->
+    <section class="mb-4 fixture-phase-section" data-phase="final">
+        <div class="section-heading">
+            <h3><span>🏆</span> Gran Final</h3>
+        </div>
+
+        {% if final_matches %}
+            <div class="row g-3">
+                {% for match in final_matches %}
+                    <div class="col-12 col-md-8 mx-auto">
+                        {% include 'tournament/components/match_card.html' with match=match %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sport-card empty-state">
+                <div class="empty-state-icon">🏆</div>
+                <h6 class="fw-bold mb-1">Gran Final por definir</h6>
+                <p class="mb-0 small">El partido decisivo aparecerá aquí una vez definidos los finalistas.</p>
+            </div>
+        {% endif %}
+    </section>
+
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.fixture-phase-btn');
+    const sections = document.querySelectorAll('.fixture-phase-section');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const target = this.getAttribute('data-phase');
+            buttons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            sections.forEach(sec => {
+                if (target === 'all' || sec.getAttribute('data-phase') === target) {
+                    sec.classList.remove('d-none');
+                } else {
+                    sec.classList.add('d-none');
+                }
+            });
+        });
+    });
+});
+</script>
 {% endblock %}

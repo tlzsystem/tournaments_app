@@ -1,65 +1,1142 @@
+/* ==========================================================================
+   VOY A CAMBIAR — DESIGN SYSTEM DEPORTIVO MOBILE-FIRST
+   Paleta: Base clara (#F8F9FA) + Púrpura Profundo (#4C1D95 / #5B21B6)
+           + Acentos Lila (#8B5CF6) y Verde Cancha (#10B981)
+   Tipografía: Outfit (títulos, marcadores) + Inter (datos, tablas, UI)
+   ========================================================================== */
+
 :root {
-    /* Paleta Morada del Equipo */
-    --brand-primary: #6A26CD;        /* Morado principal */
-    --brand-primary-hover: #551CB0;  /* Morado más oscuro para hover */
-    --brand-dark: #1E1035;           /* Morado/Negro muy oscuro para textos y encabezados */
-    --brand-accent: #A855F7;         /* Morado claro / Violeta para destacados */
-    --brand-light: #F7F4FE;          /* Fondo morado ultra claro para tarjetas o filas */
+    /* Identidad de Marca */
+    --brand-deep: #4C1D95;
+    --brand-primary: #5B21B6;
+    --brand-primary-hover: #4C1D95;
+    --brand-accent: #8B5CF6;
+    --brand-soft: #F5F3FF;
+    --brand-soft-border: #DDD6FE;
+
+    /* Superficies y Neutros */
+    --surface-bg: #F8F9FA;
+    --surface-card: #FFFFFF;
+    --surface-subtle: #F3F4F6;
+    --border-subtle: #E5E7EB;
+    --border-strong: #D1D5DB;
+
+    /* Textos */
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+
+    /* Estados Deportivos */
+    --accent-emerald: #10B981;
+    --accent-emerald-dark: #059669;
+    --accent-emerald-soft: #ECFDF5;
+    --accent-live: #EF4444;
+    --accent-live-soft: #FEF2F2;
+    --accent-gold: #F59E0B;
+    --accent-gold-soft: #FFFBEB;
+
+    /* Geometría y Sombras */
+    --radius-card: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 9999px;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --shadow-hover: 0 8px 24px rgba(76, 29, 149, 0.10);
+
+    /* Tipografía */
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+    /* Espaciado Mobile Bottom Bar */
+    --bottom-nav-height: 64px;
 }
 
-/* ==========================================
-   1. BOTONES
-   ========================================== */
+/* ==========================================================================
+   BASE Y TIPOGRAFÍA
+   ========================================================================== */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 992px) {
+    body {
+        padding-bottom: 0;
+    }
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-display {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   NAVBAR SUPERIOR (COMPACTA Y ALTO CONTRASTE)
+   ========================================================================== */
+.app-navbar {
+    background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-primary) 100%);
+    box-shadow: 0 2px 12px rgba(76, 29, 149, 0.18);
+    min-height: 60px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+}
+
+.app-navbar .navbar-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: #FFFFFF !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    letter-spacing: -0.01em;
+}
+
+.app-navbar .brand-logo-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+}
+
+.app-navbar .brand-logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.app-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+    color: #FFFFFF !important;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.app-navbar .navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    padding: 0.35rem 0.55rem;
+    color: #FFFFFF;
+}
+
+.app-navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.45);
+}
+
+.btn-nav-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.95rem;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.btn-nav-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #FFFFFF !important;
+}
+
+.btn-nav-cta {
+    background: #FFFFFF;
+    color: var(--brand-deep) !important;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.45rem 1.05rem;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.btn-nav-cta:hover {
+    background: var(--brand-soft);
+    color: var(--brand-deep) !important;
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   NAVEGACIÓN INFERIOR MÓVIL (PULGAR-FRIENDLY >= 44px)
+   ========================================================================== */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-bottom-nav-inner {
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+    height: var(--bottom-nav-height);
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.mobile-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    position: relative;
+    transition: color 0.15s ease;
+    padding: 0.25rem 0.2rem;
+}
+
+.mobile-nav-item .nav-icon {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.mobile-nav-item.active,
+.mobile-nav-item:hover {
+    color: var(--brand-primary);
+}
+
+.mobile-nav-item.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--brand-primary);
+}
+
+/* ==========================================================================
+   BOTONES Y CONTROLES (ALTO CONTRASTE Y TOUCH-FRIENDLY)
+   ========================================================================== */
+.btn {
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    transition: all 0.18s ease;
+}
+
+.btn-touch {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
 .btn-primary {
     background-color: var(--brand-primary) !important;
     border-color: var(--brand-primary) !important;
-    color: #ffffff !important;
-    transition: all 0.2s ease-in-out;
+    color: #FFFFFF !important;
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-primary:focus {
     background-color: var(--brand-primary-hover) !important;
     border-color: var(--brand-primary-hover) !important;
-    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(76, 29, 149, 0.22);
 }
 
 .btn-outline-primary {
     color: var(--brand-primary) !important;
-    border-color: var(--brand-primary) !important;
+    border-color: var(--brand-soft-border) !important;
+    background-color: var(--brand-soft) !important;
 }
 
-.btn-outline-primary:hover {
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
     background-color: var(--brand-primary) !important;
-    color: #ffffff !important;
+    border-color: var(--brand-primary) !important;
+    color: #FFFFFF !important;
 }
 
-/* ==========================================
-   2. ENCABEZADOS Y TEXTOS
-   ========================================== */
-h1, h2, h3, h4, h5, h6, .display-6 {
-    color: var(--brand-dark);
-    letter-spacing: -0.02em;
+.btn-emerald {
+    background-color: var(--accent-emerald);
+    border-color: var(--accent-emerald);
+    color: #FFFFFF;
+}
+
+.btn-emerald:hover {
+    background-color: var(--accent-emerald-dark);
+    border-color: var(--accent-emerald-dark);
+    color: #FFFFFF;
 }
 
 .text-primary {
     color: var(--brand-primary) !important;
 }
 
-/* ==========================================
-   3. TABLAS Y BADGES (INSIGNIAS)
-   ========================================== */
-/* Encabezados de tablas en morado oscuro */
-.table-dark {
-    --bs-table-bg: #6A26CD !important;
-    --bs-table-border-color: #6A26CD;
+.bg-brand-soft {
+    background-color: var(--brand-soft) !important;
+    color: var(--brand-deep) !important;
 }
 
-/* Badges morados */
+/* ==========================================================================
+   HERO DE TORNEO
+   ========================================================================== */
+.tournament-hero {
+    background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-primary) 65%, #6D28D9 100%);
+    color: #FFFFFF;
+    border-radius: var(--radius-card);
+    padding: 1.25rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(76, 29, 149, 0.16);
+}
+
+.tournament-hero::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    right: -12%;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, rgba(139, 92, 246, 0) 70%);
+    pointer-events: none;
+}
+
+.tournament-hero h1,
+.tournament-hero h2 {
+    color: #FFFFFF;
+    margin-bottom: 0.25rem;
+}
+
+.tournament-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--radius-pill);
+    margin-bottom: 0.55rem;
+}
+
+@media (min-width: 768px) {
+    .tournament-hero {
+        padding: 1.65rem 2rem;
+    }
+}
+
+/* ==========================================================================
+   PESTAÑAS DESLIZABLES TIPO PÍLDORA (MOBILE-FIRST)
+   ========================================================================== */
+.pill-tabs-scroll {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.25rem 0 0.35rem;
+    flex-wrap: nowrap;
+}
+
+.pill-tabs-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.pill-tab-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: all 0.18s ease;
+}
+
+.pill-tab-btn:hover {
+    border-color: var(--brand-accent);
+    color: var(--brand-primary);
+}
+
+.pill-tab-btn.active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25);
+}
+
+.pill-tab-count {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.pill-tab-btn.active .pill-tab-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   CARDS DEPORTIVAS
+   ========================================================================== */
+.sport-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.sport-card-header {
+    background: var(--surface-card);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.9rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.sport-card-header-dark {
+    background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-primary) 100%);
+    color: #FFFFFF;
+    padding: 0.9rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.sport-card-header-dark h5,
+.sport-card-header-dark h6 {
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.section-heading h3,
+.section-heading h4 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+/* ==========================================================================
+   AVATAR / ESCUDO DE EQUIPO (CON FALLBACK ELEGANTE DE INICIALES)
+   ========================================================================== */
+.team-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-xs);
+}
+
+.team-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 2px;
+}
+
+.team-avatar-fallback {
+    background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-accent) 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+
+.team-avatar-xs { width: 26px; height: 26px; font-size: 0.65rem; }
+.team-avatar-sm { width: 32px; height: 32px; font-size: 0.75rem; }
+.team-avatar-md { width: 42px; height: 42px; font-size: 0.9rem; }
+.team-avatar-lg { width: 58px; height: 58px; font-size: 1.2rem; }
+
+/* ==========================================================================
+   TABLA DE POSICIONES MOBILE-FIRST (SIN SCROLL HORIZONTAL EN TELÉFONOS)
+   ========================================================================== */
+.standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+}
+
+.standings-table thead th {
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.65rem 0.35rem;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.standings-table thead th.col-team {
+    text-align: left;
+    padding-left: 0.4rem;
+}
+
+.standings-table tbody td {
+    padding: 0.7rem 0.35rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.875rem;
+    text-align: center;
+    vertical-align: middle;
+    color: var(--text-secondary);
+}
+
+.standings-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.standings-table tbody tr:hover {
+    background-color: var(--brand-soft);
+}
+
+/* Fila en zona de clasificación */
+.standings-table tbody tr.qualify-row {
+    background-color: var(--accent-emerald-soft);
+}
+
+.standings-table tbody tr.qualify-row td:first-child {
+    box-shadow: inset 4px 0 0 var(--accent-emerald);
+}
+
+.standings-pos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
+}
+
+.qualify-row .standings-pos-badge {
+    background: var(--accent-emerald);
+    color: #FFFFFF;
+}
+
+.standings-team-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: left;
+    min-width: 0;
+}
+
+.standings-team-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 145px;
+}
+
+@media (min-width: 400px) {
+    .standings-team-name {
+        max-width: 185px;
+    }
+}
+
+@media (min-width: 576px) {
+    .standings-team-name {
+        max-width: none;
+    }
+    .standings-table thead th,
+    .standings-table tbody td {
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+    }
+}
+
+.standings-pts-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 0.4rem;
+    border-radius: 8px;
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.9rem;
+}
+
+.col-desktop-only {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .col-desktop-only {
+        display: table-cell;
+    }
+}
+
+.standings-legend {
+    padding: 0.6rem 1rem;
+    background: #FAFAFC;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-dot-emerald {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent-emerald);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   TARJETAS DE PARTIDOS (ESTILO APP DEPORTIVA)
+   ========================================================================== */
+.match-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.match-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--brand-soft-border);
+}
+
+.match-card.match-card-live {
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.12);
+}
+
+.match-card.match-card-final {
+    border: 1.5px solid var(--accent-gold);
+    background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 45%);
+}
+
+.match-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.95rem;
+    background: #FAFAFC;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.match-meta-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    font-weight: 600;
+}
+
+.match-phase-tag {
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.7rem;
+}
+
+.match-phase-tag-semi {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.match-phase-tag-final {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #FFFFFF;
+}
+
+/* Badges de estado del partido */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-pill-live {
+    background: var(--accent-emerald-soft);
+    color: var(--accent-emerald-dark);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-pill-completed {
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+}
+
+.status-pill-scheduled {
+    background: var(--brand-soft);
+    color: var(--brand-primary);
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald);
+    display: inline-block;
+    position: relative;
+}
+
+.live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.45);
+    animation: livePulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes livePulse {
+    0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.9;
+    }
+    50% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+/* Enfrentamiento principal dentro de la tarjeta */
+.match-card-body {
+    padding: 1rem 0.95rem;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.match-versus-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.match-team-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.match-team-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    color: var(--text-primary);
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.match-team-name.winner-text {
+    color: var(--brand-deep);
+}
+
+.match-score-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.match-score-box.is-live {
+    background: var(--brand-deep);
+    color: #FFFFFF;
+}
+
+.match-score-box.is-completed {
+    background: #1E1035;
+    color: #FFFFFF;
+}
+
+.match-score-digits {
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.match-vs-text {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--brand-primary);
+    letter-spacing: 0.06em;
+}
+
+.match-kickoff-sub {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.match-card-footer {
+    padding: 0.55rem 0.95rem;
+    border-top: 1px solid var(--border-subtle);
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   RANKING DE GOLEADORES Y MEJOR PORTERO
+   ========================================================================== */
+.rank-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rank-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1.05rem;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 0.15s ease;
+}
+
+.rank-item:last-child {
+    border-bottom: none;
+}
+
+.rank-item:hover {
+    background-color: var(--brand-soft);
+}
+
+.rank-medal {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+}
+
+.rank-medal-1 {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+
+.rank-medal-2 {
+    background: linear-gradient(135deg, #94A3B8, #64748B);
+    color: #FFFFFF;
+}
+
+.rank-medal-3 {
+    background: linear-gradient(135deg, #D97706, #92400E);
+    color: #FFFFFF;
+}
+
+.rank-stat-box {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.rank-stat-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--brand-deep);
+}
+
+.rank-stat-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+/* ==========================================================================
+   PLANTILLAS DE JUGADORES Y CONTROL DE ASISTENCIA
+   ========================================================================== */
+.dorsal-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.position-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+}
+
+.captain-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.14rem 0.45rem;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: var(--accent-gold-soft);
+    color: #92400E;
+    border: 1px solid #FDE68A;
+}
+
+/* ==========================================================================
+   FORMULARIOS, FILTROS Y ESTADOS VACÍOS
+   ========================================================================== */
+.form-control,
+.form-select {
+    border-radius: var(--radius-sm);
+    border-color: var(--border-strong);
+    padding: 0.58rem 0.85rem;
+    font-size: 0.92rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+.filter-bar {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.85rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1.25rem;
+    color: var(--text-muted);
+}
+
+.empty-state-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--brand-soft);
+    color: var(--brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Tarjetas de estadísticas KPI */
+.kpi-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 0.75rem;
+    text-align: center;
+    box-shadow: var(--shadow-xs);
+}
+
+.kpi-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.65rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+/* Footer limpio */
+.app-footer {
+    background: #18102A;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.82rem;
+    padding: 1.25rem 0;
+}
+
+.app-footer a {
+    color: #C4B5FD;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.app-footer a:hover {
+    color: #FFFFFF;
+}
+
+/* Override suave para tablas Bootstrap */
+.table-dark {
+    --bs-table-bg: var(--brand-deep) !important;
+    --bs-table-border-color: var(--brand-deep);
+}
+
 .badge.bg-primary {
     background-color: var(--brand-primary) !important;
 }
 
-/* Destacado de fila activa o hover */
 .table-hover tbody tr:hover {
-    background-color: var(--brand-light) !important;
+    background-color: var(--brand-soft) !important;
 }

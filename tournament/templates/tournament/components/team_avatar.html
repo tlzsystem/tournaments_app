@@ -1,0 +1,9 @@
+{% if team.logo %}
+    <span class="team-avatar team-avatar-{{ size|default:'sm' }}">
+        <img src="{{ team.logo.url }}" alt="{{ team.name }}" loading="lazy">
+    </span>
+{% else %}
+    <span class="team-avatar team-avatar-fallback team-avatar-{{ size|default:'sm' }}" aria-label="{{ team.name }}">
+        {{ team.name|slice:":2"|upper }}
+    </span>
+{% endif %}

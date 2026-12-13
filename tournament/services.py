@@ -1,5 +1,5 @@
 from django.db.models import Q, Count, Sum
-from .models import  Team,   Player
+from .models import Team, Player, Match
 
 def calculate_team_points(group):
 
@@ -17,12 +17,14 @@ def calculate_team_points(group):
             'pts': 0, # Puntos
         }
 
-        matches = group.matches.filter(fase='group', status='completed')
+    matches = group.matches.filter(fase='group', status='completed')
     for match in matches:
         if not match.team_a or not match.team_b:
             continue
-        team_a_stats = stats[match.team_a.id]
-        team_b_stats = stats[match.team_b.id]
+        if match.team_a_id not in stats or match.team_b_id not in stats:
+            continue
+        team_a_stats = stats[match.team_a_id]
+        team_b_stats = stats[match.team_b_id]
 
         team_a_stats['pj'] += 1
         team_b_stats['pj'] += 1
@@ -54,36 +56,153 @@ def calculate_team_points(group):
 
     return table
             
+def get_tournament_matches(tournament):
+    if not tournament:
+        return Match.objects.none()
+
+    return Match.objects.filter(
+        Q(group__tournament=tournament)
+        | Q(
+            group__isnull=True,
+            team_a__groups__tournament=tournament,
+            team_b__groups__tournament=tournament,
+        )
+    ).distinct()
+
+
 def get_top_scorers(tournament, limit=5):
-    return Player.objects.filter(
-        team__groups__tournament=tournament).annotate(
-        goals_scored=Count('goal_events', filter=Q(goal_events__match__group__tournament=tournament, goal_events__is_own_goal=False))
-    ).filter(goals_scored__gt=0).order_by('-goals_scored')[:limit]
+    if not tournament:
+        return Player.objects.none()
+
+    tournament_matches = get_tournament_matches(tournament)
+
+    return (
+        Player.objects.filter(team__groups__tournament=tournament)
+        .distinct()
+        .annotate(
+            goals_scored=Count(
+                'goal_events',
+                filter=Q(
+                    goal_events__match__in=tournament_matches,
+                    goal_events__is_own_goal=False,
+                ),
+                distinct=True,
+            )
+        )
+        .filter(goals_scored__gt=0)
+        .order_by('-goals_scored')[:limit]
+    )
         
         
 def get_best_goalkeepers(tournament):
+    if not tournament:
+        return []
+
     teams = Team.objects.filter(groups__tournament=tournament).distinct()
+    completed_matches = list(
+        get_tournament_matches(tournament).filter(status='completed')
+    )
     goalkeepers_ranking = []
-    
+
     for team in teams:
-        home_goals = team.matches_as_team_a.filter(group__tournament=tournament, status='completed').aggregate(total_goals=Sum('score_team_b'))['total_goals'] or 0
-        away_goals = team.matches_as_team_b.filter(group__tournament=tournament, status='completed').aggregate(total_goals=Sum('score_team_a'))['total_goals'] or 0
-        total_matches_home_played = team.matches_as_team_a.filter(group__tournament=tournament, status='completed').count()
-        total_matches_away_played = team.matches_as_team_b.filter(group__tournament=tournament, status='completed').count()
-        total_matches_played = total_matches_home_played + total_matches_away_played
+        home_matches = [m for m in completed_matches if m.team_a_id == team.id]
+        away_matches = [m for m in completed_matches if m.team_b_id == team.id]
+
+        home_goals = sum(m.score_team_b for m in home_matches)
+        away_goals = sum(m.score_team_a for m in away_matches)
+        total_matches_played = len(home_matches) + len(away_matches)
         total_goals_conceded = home_goals + away_goals
         goalkeper = team.players.filter(is_goalkeeper=True).first()
-        
+
         goalkeepers_ranking.append({
-            'team': team,  
+            'team': team,
             'goalkeeper': goalkeper,
             'goals_conceded': total_goals_conceded,
             'matches_played': total_matches_played,
-            'average_goals_conceded': total_goals_conceded / total_matches_played if total_matches_played > 0 else 0
+            'average_goals_conceded': total_goals_conceded / total_matches_played if total_matches_played > 0 else 0,
         })
-    
-    goalkeepers_ranking.sort(key=lambda x: (x['average_goals_conceded'], -x['matches_played']))
+
+    goalkeepers_ranking.sort(
+        key=lambda x: (x['matches_played'] == 0, x['average_goals_conceded'], -x['matches_played'])
+    )
     return goalkeepers_ranking
+
+
+def generate_group_round_robin_matches(
+    group,
+    start_datetime,
+    venue=None,
+    match_duration_minutes=20,
+    break_minutes=5,
+    skip_if_exists=True,
+):
+    """
+    Genera todos los partidos de fase de grupos (todos contra todos) para un grupo
+    usando el método del círculo (Round-Robin), ordenando los cruces de cada ronda
+    para evitar que un equipo juegue dos bloques seguidos sin descanso.
+    """
+    from datetime import timedelta
+
+    if skip_if_exists and group.matches.filter(fase='group').exists():
+        return []
+
+    teams = list(group.teams.all().order_by('id'))
+    if len(teams) < 2:
+        return []
+
+    rotation = list(teams)
+    if len(rotation) % 2 == 1:
+        rotation.append(None)  # Fecha libre (BYE) para grupos impares
+
+    num_teams = len(rotation)
+    num_rounds = num_teams - 1
+    half = num_teams // 2
+
+    rounds = []
+    for round_idx in range(num_rounds):
+        round_pairs = []
+        for i in range(half):
+            t1 = rotation[i]
+            t2 = rotation[num_teams - 1 - i]
+            if t1 is not None and t2 is not None:
+                # Alterna localía en rondas pares/impares
+                if round_idx % 2 == 1 and i == 0:
+                    round_pairs.append((t2, t1))
+                else:
+                    round_pairs.append((t1, t2))
+        rounds.append(round_pairs)
+        # Rotación circular dejando fijo el primer elemento
+        rotation = [rotation[0]] + [rotation[-1]] + rotation[1:-1]
+
+    # Ordenamiento greedy dentro de cada ronda para minimizar/evitar partidos consecutivos
+    ordered_pairs = []
+    prev_team_ids = set()
+    for round_pairs in rounds:
+        remaining = list(round_pairs)
+        while remaining:
+            best_idx = min(
+                range(len(remaining)),
+                key=lambda idx: len({remaining[idx][0].id, remaining[idx][1].id} & prev_team_ids),
+            )
+            chosen = remaining.pop(best_idx)
+            ordered_pairs.append(chosen)
+            prev_team_ids = {chosen[0].id, chosen[1].id}
+
+    slot_interval = timedelta(minutes=match_duration_minutes + break_minutes)
+    created_matches = []
+    for slot_index, (team_a, team_b) in enumerate(ordered_pairs):
+        match = Match.objects.create(
+            team_a=team_a,
+            team_b=team_b,
+            group=group,
+            fase='group',
+            date=start_datetime + (slot_interval * slot_index),
+            venue=venue,
+            status='scheduled',
+        )
+        created_matches.append(match)
+
+    return created_matches
 
 
 def generate_fixture_pdf(tournament, group_matches, semifinal_matches, final_matches):
